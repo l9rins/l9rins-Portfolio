@@ -3,9 +3,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Map, Overlay } from 'pigeon-maps';
 
-const darkProvider = (x: number, y: number, z: number) => {
+// Use standard OSM tiles (free, no API key) with CSS filter for dark look
+const osmProvider = (x: number, y: number, z: number) => {
   const s = 'abc'[Math.abs(x + y) % 3];
-  return `https://${s}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}@2x.png`;
+  return `https://${s}.tile.openstreetmap.org/${z}/${x}/${y}.png`;
 };
 
 const CEBU: [number, number] = [10.3157, 123.9065];
@@ -111,34 +112,37 @@ export function LocationMap() {
       {/* Black base behind map */}
       <div className="absolute inset-0 bg-black" />
 
-      {/* Map */}
+      {/* Map — OSM tiles with CSS filter for dark theme */}
       {mounted && (
-        <Map
-          center={CEBU}
-          zoom={zoom}
-          provider={darkProvider}
-          mouseEvents={!isAnimating}
-          touchEvents={!isAnimating}
-          attribution={false}
-          animate={false}
-          zoomSnap={false}
-          onBoundsChanged={({ zoom: newZoom }) => {
-            if (!isAnimating) setZoom(newZoom);
-          }}
-        >
-          <Overlay anchor={CEBU} offset={[7, 7]}>
-            <div className="relative pointer-events-none">
-              <div className="absolute -inset-1.5 bg-blue-500/20 rounded-full animate-ping" />
-              <div
-                className="w-3.5 h-3.5 rounded-full border-2 border-white"
-                style={{
-                  background: 'radial-gradient(circle at 35% 35%, #60a5fa, #3b82f6)',
-                  boxShadow: '0 0 10px rgba(59,130,246,0.7), 0 0 20px rgba(59,130,246,0.3)',
-                }}
-              />
-            </div>
-          </Overlay>
-        </Map>
+        <div style={{ filter: 'invert(1) hue-rotate(200deg) brightness(0.8) contrast(1.1)', width: '100%', height: '100%' }}>
+          <Map
+            center={CEBU}
+            zoom={zoom}
+            provider={osmProvider}
+            mouseEvents={!isAnimating}
+            touchEvents={!isAnimating}
+            attribution={false}
+            animate={false}
+            zoomSnap={false}
+            onBoundsChanged={({ zoom: newZoom }) => {
+              if (!isAnimating) setZoom(newZoom);
+            }}
+          >
+            <Overlay anchor={CEBU} offset={[7, 7]}>
+              <div className="relative pointer-events-none">
+                <div className="absolute -inset-1.5 bg-blue-500/20 rounded-full animate-ping" />
+                <div
+                  className="w-3.5 h-3.5 rounded-full border-2 border-white"
+                  style={{
+                    filter: 'invert(1) hue-rotate(160deg) brightness(1.2)',
+                    background: 'radial-gradient(circle at 35% 35%, #60a5fa, #3b82f6)',
+                    boxShadow: '0 0 10px rgba(59,130,246,0.7), 0 0 20px rgba(59,130,246,0.3)',
+                  }}
+                />
+              </div>
+            </Overlay>
+          </Map>
+        </div>
       )}
 
       {/* Interaction blocker during fly-in */}
