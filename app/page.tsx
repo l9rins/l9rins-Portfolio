@@ -156,8 +156,8 @@ export default function Home() {
               <motion.div variants={fadeUp}>
                 <TextGenerateEffect
                   words="Cloud Security + Full-Stack Engineer"
-                  initialDelay={0.4}
-                  speed={0.1}
+                  initialDelay={0.15}
+                  speed={0.07}
                   duration={0.5}
                   className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-white"
                 />

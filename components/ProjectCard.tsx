@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { motion, AnimatePresence, useInView } from "framer-motion";
+import { useEffect, useState, useRef, type PointerEvent } from "react";
+import { motion, AnimatePresence, useInView, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowUpRight, Github, Eye, TrendingUp, Users, Zap, Folder } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,37 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
   const inView = useInView(imageRef, { once: true, margin: "-50px" });
+  const shouldReduceMotion = useReducedMotion();
+  const rotateX = useSpring(0, { stiffness: 300, damping: 28 });
+  const rotateY = useSpring(0, { stiffness: 300, damping: 28 });
+
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      rotateX.set(0);
+      rotateY.set(0);
+    }
+  }, [rotateX, rotateY, shouldReduceMotion]);
+
+  const handleTiltPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (
+      shouldReduceMotion ||
+      event.pointerType !== "mouse" ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    rotateX.set((0.5 - y) * 2.4);
+    rotateY.set((x - 0.5) * 2.4);
+  };
+
+  const resetTilt = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
 
   const handleHoverStart = () => {
     setIsHovered(true);
@@ -43,6 +74,7 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
 
   const handleHoverEnd = () => {
     setIsHovered(false);
+    resetTilt();
     if (videoRef.current) {
       videoRef.current.pause();
     }
@@ -59,8 +91,12 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
         className="group relative w-full rounded-3xl overflow-hidden border border-white/10 bg-zinc-900 cursor-pointer transition-all duration-500 hover:border-[--accent]/40"
         onMouseEnter={handleHoverStart}
         onMouseLeave={handleHoverEnd}
-        whileHover={{ y: -4 }}
+        onPointerMove={handleTiltPointerMove}
+        whileHover={{ y: shouldReduceMotion ? 0 : -4 }}
         style={{
+          rotateX,
+          rotateY,
+          transformPerspective: 1000,
           boxShadow: isHovered ? `0 0 80px rgba(255, 255, 255, 0.15)` : 'none'
         }}
       >
@@ -242,8 +278,12 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
       className="group relative w-full aspect-[4/3] md:aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 bg-zinc-900 cursor-pointer transition-all duration-500 hover:border-[--accent]/40"
       onMouseEnter={handleHoverStart}
       onMouseLeave={handleHoverEnd}
-      whileHover={{ y: -4 }}
+      onPointerMove={handleTiltPointerMove}
+      whileHover={{ y: shouldReduceMotion ? 0 : -4 }}
       style={{
+        rotateX,
+        rotateY,
+        transformPerspective: 1000,
         boxShadow: isHovered ? `0 0 60px rgba(255, 255, 255, 0.1)` : 'none'
       }}
     >

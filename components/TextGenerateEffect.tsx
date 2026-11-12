@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, memo } from 'react';
-import { motion, stagger, useAnimate } from 'framer-motion';
+import { useEffect, memo } from 'react';
+import { motion, stagger, useAnimate, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export const TextGenerateEffect = memo(function TextGenerateEffect({
@@ -20,12 +20,14 @@ export const TextGenerateEffect = memo(function TextGenerateEffect({
   initialDelay?: number;
 }) {
   const [scope, animate] = useAnimate();
-  const hasAnimated = useRef(false);
+  const shouldReduceMotion = useReducedMotion();
   const wordsArray = words.split(' ').slice(0, 30);
 
   useEffect(() => {
-    if (hasAnimated.current) return;
-    hasAnimated.current = true;
+    if (shouldReduceMotion) {
+      animate('span', { opacity: 1, filter: 'none' }, { duration: 0 });
+      return;
+    }
 
     const timer = setTimeout(() => {
       animate(
@@ -42,8 +44,7 @@ export const TextGenerateEffect = memo(function TextGenerateEffect({
     }, initialDelay * 1000);
 
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [animate, duration, filter, initialDelay, shouldReduceMotion, speed]);
 
   return (
     <div className={cn('font-bold', className)}>
@@ -53,9 +54,9 @@ export const TextGenerateEffect = memo(function TextGenerateEffect({
             {wordsArray.map((word, idx) => (
               <motion.span
                 key={`${word}-${idx}`}
-                className="inline-block opacity-0 mr-[0.3em]"
+                className={`inline-block mr-[0.3em] ${shouldReduceMotion ? 'opacity-100' : 'opacity-0'}`}
                 style={{
-                  filter: filter ? 'blur(10px)' : 'none',
+                  filter: filter && !shouldReduceMotion ? 'blur(3px)' : 'none',
                   fontSize: 'inherit',
                 }}
               >
