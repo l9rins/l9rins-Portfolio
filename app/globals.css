@@ -18,7 +18,11 @@
 }
 
 html {
-  min-width: 360px;
+  min-width: 320px;
+}
+
+:where(#hero, #work, #services, #about, #contact) {
+  scroll-margin-top: 4.5rem;
 }
 
 body {
