@@ -1,6 +1,6 @@
 # 🧭 l9rins-portfolio
 
-![l9rins-portfolio banner](./.github/banner.png)
+![l9rins-portfolio Banner](https://capsule-render.vercel.app/api?type=waving&color=0:0B0F17,100:2DD4BF&height=300&section=header&text=Mark%20Lorenz%20Barangan&fontSize=60&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Application%20Security%20%C2%B7%20Full-Stack%20%C2%B7%20Cebu%2C%20PH&descAlignY=53&descSize=20)
 
 <div align="center">
 
