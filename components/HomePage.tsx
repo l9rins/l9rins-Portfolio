@@ -2,7 +2,7 @@
 
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowDownRight, Code, Award, Briefcase, TrendingUp, FileText } from "lucide-react";
+import { ArrowDownRight, Code, Award, Briefcase, TrendingUp, FileText, MessageSquareText } from "lucide-react";
 import { TechMarquee } from "@/components/TechMarquee";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { Timeline } from "@/components/Timeline";
@@ -20,6 +20,8 @@ import { LocationMap } from "@/components/LocationMap";
 import { HeroMeta } from "@/components/HeroMeta";
 import { scrollToId } from "@/lib/scroll";
 import { SITE } from "@/lib/site";
+import { ASK_SHORTCUT, openAsk } from "@/lib/shortcuts";
+import { AskMarkHost } from "@/components/ask/AskMarkHost";
 
 const heroStats = [
   { value: 24, label: "Open source projects", icon: <Code className="w-3.5 h-3.5" /> },
@@ -111,6 +113,17 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
                 Resume
                 <span className="sr-only">(PDF, opens in a new tab)</span>
               </a>
+              <button
+                onClick={openAsk}
+                aria-keyshortcuts={ASK_SHORTCUT}
+                className="press flex items-center gap-2 text-zinc-300 hover:text-white font-semibold text-xs px-3 min-h-[44px] rounded-lg transition-colors duration-150"
+              >
+                <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
+                Ask me anything
+                <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[10px] text-zinc-400">
+                  {ASK_SHORTCUT}
+                </kbd>
+              </button>
             </div>
           </motion.div>
 
@@ -185,6 +198,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
       <Footer />
 
       <CommandMenu />
+      <AskMarkHost />
     </div>
   );
 }

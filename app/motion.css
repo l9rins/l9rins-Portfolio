@@ -373,3 +373,23 @@
     animation: none;
   }
 }
+
+/* "Thinking" label: a highlight band sweeps across while something is loading. */
+@keyframes shimmer-sweep {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.shimmer-text {
+  color: transparent;
+  background: linear-gradient(90deg, #71717a 35%, #fff 50%, #71717a 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer-sweep 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-text {
+    color: #e4e4e7;
+    background: none;
+    animation: none;
+  }
+}
