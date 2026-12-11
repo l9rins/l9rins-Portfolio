@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import { ChevronDown, Search, CornerDownRight, X, ThumbsUp, ThumbsDown } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { useSlidingPill } from "@/lib/useSlidingPill";
+import { ChevronDown, Search, CornerDownRight, X } from "lucide-react";
 
 const faqs = [
     {
@@ -84,7 +84,6 @@ function TechChip({ name, tech }: { name: string; tech: { color: string; url: st
             target="_blank"
             rel="noopener noreferrer"
             className="mx-0.5 inline-flex h-[18px] items-center gap-1.5 rounded-[5px] bg-white/[0.06] border border-white/[0.08] px-1.5 align-middle font-mono text-[10px] font-medium text-zinc-300 no-underline transition-all duration-150 hover:bg-white/[0.12] hover:text-white hover:border-white/[0.15] hover:shadow-[0_0_8px_rgba(255,255,255,0.06)]"
-            style={{ animation: "pop-in 250ms cubic-bezier(0.23,1,0.32,1) both" }}
         >
             {tech.icon ? (
                 <img src={tech.icon} alt={`${name} logo`} className="size-[11px] shrink-0 object-contain" />
@@ -117,125 +116,66 @@ function renderWithTechChips(text: string): React.ReactNode[] {
 
 const categories = Array.from(new Set(faqs.map(item => item.category)));
 
-function HelpfulFeedback({ questionIndex }: { questionIndex: number }) {
-    const [feedback, setFeedback] = useState<'helpful' | 'not-helpful' | null>(null);
-
-    if (feedback) {
-        return (
-            <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex items-center gap-1.5 text-[10px] text-zinc-600 mt-2"
-            >
-                <span className="text-zinc-500">Thanks for the feedback!</span>
-            </motion.div>
-        );
-    }
-
-    return (
-        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-white/[0.04]">
-            <span className="text-[10px] text-zinc-600">Was this helpful?</span>
-            <div className="flex gap-1">
-                <motion.button
-                    whileTap={{ scale: 0.85 }}
-                    onClick={() => setFeedback('helpful')}
-                    className="p-1 rounded-md text-zinc-600 hover:text-green-400 hover:bg-green-400/10 transition-colors"
-                    aria-label="Yes, this was helpful"
-                >
-                    <ThumbsUp className="w-3 h-3" />
-                </motion.button>
-                <motion.button
-                    whileTap={{ scale: 0.85 }}
-                    onClick={() => setFeedback('not-helpful')}
-                    className="p-1 rounded-md text-zinc-600 hover:text-red-400 hover:bg-red-400/10 transition-colors"
-                    aria-label="No, this was not helpful"
-                >
-                    <ThumbsDown className="w-3 h-3" />
-                </motion.button>
-            </div>
-        </div>
-    );
-}
-
 function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen: boolean; onToggle: () => void; index: number }) {
     const answerId = `faq-answer-${index}`;
+    const buttonId = `faq-question-${index}`;
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.04 }}
-            viewport={{ once: true }}
-            className={`border rounded-lg transition-all duration-200 ${isOpen
-                ? 'border-[--accent]/20 bg-zinc-900/60'
-                : 'border-white/[0.04] bg-zinc-900/20 hover:border-white/[0.08] hover:bg-zinc-900/30'
+        <div
+            className={`rise-in border rounded-lg transition-colors duration-[250ms] ${isOpen
+                ? "border-white/15 bg-zinc-900/60"
+                : "border-white/[0.06] bg-zinc-900/20 hover:border-white/[0.12] hover:bg-zinc-900/30"
                 }`}
+            style={{ "--i": index } as CSSProperties}
         >
-            <button
-                onClick={onToggle}
-                aria-expanded={isOpen}
-                aria-controls={answerId}
-                className="w-full flex items-center justify-between p-4 text-left group"
-            >
-                <span className={`font-medium pr-6 transition-colors text-xs md:text-sm ${isOpen ? 'text-white' : 'text-zinc-300 group-hover:text-white'}`}>
-                    {faq.question}
-                </span>
-
-                <div className="flex items-center gap-3 flex-shrink-0">
-                    <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-medium bg-zinc-800/50 text-zinc-500 border border-white/[0.04]">
-                        {faq.category}
+            <h3>
+                <button
+                    id={buttonId}
+                    onClick={onToggle}
+                    aria-expanded={isOpen}
+                    aria-controls={answerId}
+                    className="w-full flex items-center justify-between p-4 text-left group rounded-lg"
+                >
+                    <span className={`font-medium pr-6 transition-colors duration-150 text-xs md:text-sm ${isOpen ? "text-white" : "text-zinc-300 group-hover:text-white"}`}>
+                        {faq.question}
                     </span>
-                    <motion.div
-                        animate={{ rotate: isOpen ? 180 : 0 }}
-                        transition={{ duration: 0.15 }}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${isOpen
-                            ? 'bg-zinc-800 text-white'
-                            : 'bg-zinc-900 text-zinc-600 group-hover:bg-zinc-800 group-hover:text-zinc-400'
-                            }`}
-                        aria-hidden="true"
-                    >
-                        <ChevronDown className="w-3 h-3" />
-                    </motion.div>
-                </div>
-            </button>
+                    <span className="flex items-center gap-3 flex-shrink-0">
+                        <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800/50 text-zinc-400 border border-white/[0.06]">
+                            {faq.category}
+                        </span>
+                        <span
+                            className={`w-6 h-6 rounded-full flex items-center justify-center transition-[background-color,color,transform] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen
+                                ? "bg-zinc-800 text-white -scale-y-100"
+                                : "bg-zinc-900 text-zinc-400 group-hover:bg-zinc-800 group-hover:text-white"
+                                }`}
+                            aria-hidden="true"
+                        >
+                            <ChevronDown className="w-3 h-3" />
+                        </span>
+                    </span>
+                </button>
+            </h3>
 
-            {/* Grid-rows accordion (CSS-only height animation) */}
+            {/* Grid-rows accordion (transitions-dev 21): CSS-only height animation */}
             <div
-                className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+                className="grid transition-[grid-template-rows] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
             >
                 <div className="overflow-hidden">
-                    <div id={answerId} role="region" className="px-4 pb-4 text-zinc-400 text-[13px] md:text-xs leading-relaxed border-t border-white/[0.04] pt-3 max-w-4xl">
+                    <div
+                        id={answerId}
+                        role="region"
+                        aria-labelledby={buttonId}
+                        inert={!isOpen}
+                        className="px-4 pb-4 text-zinc-400 text-[13px] md:text-xs leading-relaxed border-t border-white/[0.06] pt-3 max-w-4xl"
+                    >
                         <div className="flex gap-2.5 items-start">
-                            <CornerDownRight className="w-3.5 h-3.5 mt-[3px] shrink-0 text-zinc-600" />
-                            <div className="flex-1">
-                                {renderWithTechChips(faq.answer)}
-                                <HelpfulFeedback questionIndex={index} />
-                            </div>
+                            <CornerDownRight className="w-3.5 h-3.5 mt-[3px] shrink-0 text-zinc-500" aria-hidden="true" />
+                            <div className="flex-1">{renderWithTechChips(faq.answer)}</div>
                         </div>
                     </div>
                 </div>
             </div>
-        </motion.div>
-    );
-}
-
-function CategoryCount({ category, isActive }: { category: string; isActive: boolean }) {
-    const count = faqs.filter(f => f.category === category).length;
-    // Pop once when this category becomes active: the key change remounts
-    // the badge, so the entrance runs exactly on activation (no effect/state).
-    return (
-        <motion.span
-            key={isActive ? "on" : "off"}
-            initial={isActive ? { scale: 0.7 } : false}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.3, ease: [0.34, 1.36, 0.64, 1] }}
-            className={`relative z-10 flex items-center justify-center w-4 h-4 rounded-full text-[8px] font-bold ${isActive
-                ? "bg-white text-black"
-                : "bg-zinc-900 text-zinc-600"
-                }`}
-        >
-            {count}
-        </motion.span>
+        </div>
     );
 }
 
@@ -243,114 +183,109 @@ export function FAQ() {
     const [activeCategory, setActiveCategory] = useState("General");
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
-    const [prevCategory, setPrevCategory] = useState("General");
+    const q = searchQuery.trim().toLowerCase();
+    const searching = q.length > 0;
+    const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(searching ? null : activeCategory);
 
-    const filteredFaqs = faqs.filter((faq) => {
-        const matchesCategory = faq.category === activeCategory;
-        const matchesSearch = faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            faq.answer.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchesCategory && matchesSearch;
-    });
+    // Searching looks across every category; otherwise show the active one.
+    const filteredFaqs = faqs.filter((faq) =>
+        searching
+            ? faq.question.toLowerCase().includes(q) || faq.answer.toLowerCase().includes(q)
+            : faq.category === activeCategory
+    );
 
     const handleCategoryChange = (category: string) => {
-        setPrevCategory(activeCategory);
         setActiveCategory(category);
+        setSearchQuery("");
         setOpenIndex(null);
     };
 
     return (
-        <section className="py-16 bg-black relative" id="faq">
-
+        <section className="py-16 bg-black relative" id="faq" aria-labelledby="faq-title">
             <div className="max-w-4xl mx-auto px-4 relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-10"
-                >
-                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
+                <div className="text-center mb-10">
+                    <h2 id="faq-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
                         Questions people ask
                     </h2>
                     <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
                         About my work, process and technical approach.
                     </p>
-                </motion.div>
+                </div>
 
-                {/* Search with icon morph */}
-                <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="relative mb-6 max-w-md mx-auto group/search"
-                >
-                    <motion.div
-                        className="absolute left-3 top-1/2 -translate-y-1/2"
-                        animate={{ rotate: searchQuery ? 90 : 0 }}
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                        {searchQuery ? (
-                            <X className="w-3.5 h-3.5 text-zinc-600 group-focus-within/search:text-white transition-colors duration-200" />
-                        ) : (
-                            <Search className="w-3.5 h-3.5 text-zinc-600 group-focus-within/search:text-white transition-colors duration-200" />
-                        )}
-                    </motion.div>
+                {/* Search: the icon swaps to a clear button while there's a query */}
+                <div className="relative mb-6 max-w-md mx-auto group/search">
+                    <span className="icon-swap absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within/search:text-white">
+                        <Search className="w-3.5 h-3.5" aria-hidden="true" data-state={searching ? "out" : "in"} />
+                        <button
+                            type="button"
+                            onClick={() => setSearchQuery("")}
+                            data-state={searching ? "in" : "out"}
+                            tabIndex={searching ? 0 : -1}
+                            aria-hidden={!searching}
+                            aria-label="Clear search"
+                            className="rounded-sm"
+                        >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                    </span>
                     <input
-                        type="text"
-                        placeholder="Search questions..."
+                        type="search"
+                        placeholder="Search all questions"
                         aria-label="Search frequently asked questions"
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-zinc-900/50 border border-white/[0.06] rounded-lg py-2.5 pl-9 pr-4 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/20 focus:bg-zinc-900/80 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.06),0_0_20px_rgba(255,255,255,0.04)] transition-all duration-200 shadow-lg shadow-black/20"
+                        onChange={(e) => {
+                            setSearchQuery(e.target.value);
+                            setOpenIndex(null);
+                        }}
+                        className="w-full bg-zinc-900/50 border border-white/[0.08] rounded-lg py-2.5 pl-9 pr-4 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 focus:bg-zinc-900/80 transition-colors duration-150 [&::-webkit-search-cancel-button]:hidden"
                     />
-                </motion.div>
+                </div>
 
-                {/* Category tabs with count bounce */}
-                <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="flex flex-wrap justify-center gap-2 mb-8"
-                >
-                    {categories.map((category) => (
-                        <motion.button
-                            key={category}
-                            whileTap={{ scale: 0.97 }}
-                            onClick={() => handleCategoryChange(category)}
-                            className={`relative flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] min-w-[44px] rounded-full text-[11px] transition-colors duration-200 ${activeCategory === category
-                                ? "text-white"
-                                : "text-zinc-500 hover:text-zinc-300"
-                                }`}
-                        >
-                            {activeCategory === category && (
-                                <motion.div
-                                    layoutId="faqActiveCategory"
-                                    className="absolute inset-0 bg-zinc-800 border border-white/15 rounded-full -z-10"
-                                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                                />
-                            )}
-                            <span className="relative z-10">{category}</span>
-                            <CategoryCount category={category} isActive={activeCategory === category} />
-                        </motion.button>
+                {/* Category tabs with a sliding pill */}
+                <div ref={containerRef} role="group" aria-label="Question categories" className="relative flex flex-wrap justify-center gap-2 mb-8">
+                    <span ref={pillRef} className="pill bg-zinc-800 border border-white/15 rounded-full" aria-hidden="true" />
+                    {categories.map((category) => {
+                        const isActive = !searching && activeCategory === category;
+                        const count = faqs.filter((f) => f.category === category).length;
+                        return (
+                            <button
+                                key={category}
+                                data-pill-key={category}
+                                onClick={() => handleCategoryChange(category)}
+                                aria-pressed={isActive}
+                                className={`press relative flex items-center gap-1.5 px-3.5 min-h-[44px] min-w-[44px] rounded-full text-[11px] transition-colors duration-150 ${isActive ? "text-white" : "text-zinc-400 hover:text-white"}`}
+                            >
+                                <span>{category}</span>
+                                <span
+                                    key={isActive ? "on" : "off"}
+                                    className={`flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-bold ${isActive ? "pop bg-white text-black" : "bg-zinc-900 text-zinc-400"}`}
+                                >
+                                    {count}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <p className="sr-only" aria-live="polite">
+                    {searching ? `${filteredFaqs.length} question${filteredFaqs.length === 1 ? "" : "s"} found` : ""}
+                </p>
+
+                {/* Keyed so the staggered entrance replays when the list changes */}
+                <div key={searching ? "search" : activeCategory} className="space-y-2">
+                    {filteredFaqs.map((faq, i) => (
+                        <FAQItem
+                            key={faq.question}
+                            faq={faq}
+                            isOpen={openIndex === i}
+                            onToggle={() => setOpenIndex(openIndex === i ? null : i)}
+                            index={i}
+                        />
                     ))}
-                </motion.div>
-
-                {/* FAQ list with grid-rows accordion */}
-                <div className="space-y-2">
-                    <AnimatePresence mode="popLayout">
-                        {filteredFaqs.map((faq, i) => (
-                            <FAQItem
-                                key={faq.question}
-                                faq={faq}
-                                isOpen={openIndex === i}
-                                onToggle={() => setOpenIndex(openIndex === i ? null : i)}
-                                index={i}
-                            />
-                        ))}
-                    </AnimatePresence>
                     {filteredFaqs.length === 0 && (
-                        <div className="text-center py-10 text-zinc-600 text-xs">
-                            No questions found matching your criteria.
-                        </div>
+                        <p className="text-center py-10 text-zinc-400 text-xs">
+                            No questions match “{searchQuery.trim()}”. Try a shorter word, or ask me directly.
+                        </p>
                     )}
                 </div>
             </div>

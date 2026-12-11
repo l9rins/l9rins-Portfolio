@@ -1,8 +1,5 @@
-"use client";
-
-import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { motion } from "framer-motion";
-import { ArrowDownRight, Code, Award, Briefcase, TrendingUp, FileText, MessageSquareText } from "lucide-react";
+import { Fragment, Suspense, type CSSProperties, type ReactNode } from "react";
+import { Code, Award, Briefcase, TrendingUp, FileText } from "lucide-react";
 import { TechMarquee } from "@/components/TechMarquee";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { Timeline } from "@/components/Timeline";
@@ -15,12 +12,10 @@ import { DitherRule } from "@/components/ui/DitherRule";
 import { Reveal } from "@/components/ui/Reveal";
 import { StatsBar } from "@/components/ui/StatsCounter";
 import { TestimonialMarquee } from "@/components/TestimonialMarquee";
-import { PhotoCarousel } from "@/components/PhotoCarousel";
-import { LocationMap } from "@/components/LocationMap";
+import { HeroPhoto, HeroMap, ViewWorkButton, AskButton } from "@/components/HeroClient";
+import { GlareTracker } from "@/components/GlareTracker";
 import { HeroMeta } from "@/components/HeroMeta";
-import { scrollToId } from "@/lib/scroll";
 import { SITE } from "@/lib/site";
-import { ASK_SHORTCUT, openAsk } from "@/lib/shortcuts";
 import { AskMarkHost } from "@/components/ask/AskMarkHost";
 
 const heroStats = [
@@ -34,12 +29,13 @@ const headline = "Cloud Security + Full-Stack Engineer";
 
 const contentMaxWidth = "max-w-[1100px]";
 
-// The one orchestrated page-load moment: hero tiles settle in on a 40ms stagger.
-const tile = (i: number) => ({
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5, delay: 0.05 + i * 0.04, ease: [0.22, 1, 0.36, 1] as const },
-});
+// Below-the-fold client sections sit in <Suspense> boundaries so React
+// hydrates them in separate, short tasks. Nothing above the fold is wrapped:
+// a boundary there can be streamed in after first paint and shift the hero.
+
+// The one orchestrated page-load moment: hero tiles settle in on a 40ms
+// stagger. CSS-only (.tile-in) so it starts at first paint, before hydration.
+const tile = (i: number) => ({ style: { "--i": i } as CSSProperties });
 
 export default function HomePage({ activity }: { activity: ReactNode }) {
   return (
@@ -56,9 +52,9 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-2 auto-rows-auto">
           {/* BIO CARD */}
-          <motion.div
+          <div
             {...tile(0)}
-            className="md:col-span-8 md:row-span-2 flex flex-col justify-between h-full min-h-[280px] md:min-h-[360px] relative rounded-xl bg-zinc-950/85 border border-white/[0.08] overflow-hidden"
+            className="tile-rise md:col-span-8 md:row-span-2 flex flex-col justify-between h-full min-h-[280px] md:min-h-[360px] relative rounded-xl bg-zinc-950/85 border border-white/[0.08] overflow-hidden"
           >
             {/* Dithered band: the hero card's share of the signal texture */}
             <div
@@ -96,13 +92,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
             </div>
 
             <div className="relative z-10 flex gap-3 mt-auto flex-wrap px-6 pb-6">
-              <button
-                onClick={() => scrollToId("work")}
-                className="press nudge nudge-diag flex items-center gap-1.5 bg-white text-black font-semibold text-xs px-5 min-h-[44px] rounded-lg"
-              >
-                View work
-                <ArrowDownRight className="nudge-icon w-4 h-4" aria-hidden="true" />
-              </button>
+              <ViewWorkButton />
               <a
                 href={SITE.resume}
                 target="_blank"
@@ -113,42 +103,32 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
                 Resume
                 <span className="sr-only">(PDF, opens in a new tab)</span>
               </a>
-              <button
-                onClick={openAsk}
-                aria-keyshortcuts={ASK_SHORTCUT}
-                className="press flex items-center gap-2 text-zinc-300 hover:text-white font-semibold text-xs px-3 min-h-[44px] rounded-lg transition-colors duration-150"
-              >
-                <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
-                Ask me anything
-                <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[10px] text-zinc-400">
-                  {ASK_SHORTCUT}
-                </kbd>
-              </button>
+              <AskButton />
             </div>
-          </motion.div>
+          </div>
 
           {/* PROFILE PHOTO */}
-          <motion.div {...tile(1)} className="hidden md:flex md:col-span-4 h-full min-h-[220px] items-center justify-center rounded-xl border border-white/[0.06] overflow-hidden">
-            <PhotoCarousel />
-          </motion.div>
+          <div {...tile(1)} className="tile-in hidden md:flex md:col-span-4 h-full min-h-[220px] items-center justify-center rounded-xl border border-white/[0.06] overflow-hidden">
+            <HeroPhoto />
+          </div>
 
           {/* LOCATION MAP */}
-          <motion.div {...tile(2)} className="md:col-span-4 h-full min-h-[120px] md:min-h-[140px]">
-            <LocationMap />
-          </motion.div>
+          <div {...tile(2)} className="tile-in md:col-span-4 h-full min-h-[120px] md:min-h-[140px]">
+            <HeroMap />
+          </div>
 
           {/* TECH STACK */}
-          <motion.div {...tile(3)} className="md:col-span-12">
+          <div {...tile(3)} className="tile-in md:col-span-12">
             <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 flex items-center gap-3 overflow-hidden">
               <TechMarquee />
               <span className="text-[11px] text-zinc-500 shrink-0 border-l border-white/[0.06] pl-3">Tech stack</span>
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div {...tile(4)} className="mt-2 relative rounded-xl bg-zinc-950/85 border border-white/[0.06] overflow-hidden">
+        <div {...tile(4)} className="tile-in mt-2 relative rounded-xl bg-zinc-950/85 border border-white/[0.06] overflow-hidden">
           <StatsBar stats={heroStats} className="relative z-10" />
-        </motion.div>
+        </div>
       </section>
 
       <DitherRule />
@@ -163,7 +143,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
       <div className="relative z-10 bg-black py-6">
         <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-          <ProjectsSection />
+          <Suspense><ProjectsSection /></Suspense>
         </Reveal>
       </div>
 
@@ -171,7 +151,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
       <div className="relative z-10 bg-black py-6">
         <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-          {activity}
+          <Suspense>{activity}</Suspense>
         </Reveal>
       </div>
 
@@ -185,20 +165,23 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
       <section id="about" className="relative z-10 bg-black py-6" aria-label="About">
         <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-          <Timeline />
+          <Suspense><Timeline /></Suspense>
         </Reveal>
       </section>
 
       <DitherRule />
 
       <Reveal>
-        <FAQ />
+        <Suspense><FAQ /></Suspense>
       </Reveal>
 
-      <Footer />
+      <Suspense><Footer /></Suspense>
 
-      <CommandMenu />
-      <AskMarkHost />
+      <Suspense>
+        <CommandMenu />
+        <AskMarkHost />
+        <GlareTracker />
+      </Suspense>
     </div>
   );
 }

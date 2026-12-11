@@ -1,5 +1,5 @@
 import { getGitHubActivity, GITHUB_USER } from "@/lib/github";
-import { ContributionGraph } from "@/components/github/ContributionGraph";
+import { ContributionGrid } from "@/components/github/ContributionGrid";
 
 const fmtDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -47,7 +47,7 @@ export async function GitHubActivity() {
         </dl>
       </div>
 
-      <ContributionGraph weeks={a.weeks} />
+      <ContributionGrid weeks={a.weeks} />
 
       <p className="mt-3 font-mono text-[11px] text-zinc-500">
         {a.source === "snapshot" ? `Saved copy from ${updated}; GitHub didn't respond.` : `Updated ${updated}. Refreshes every 6 hours.`}

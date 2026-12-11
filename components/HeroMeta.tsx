@@ -16,7 +16,8 @@ export function HeroMeta() {
 
   return (
     <div className="mb-2">
-      <div className="flex items-center justify-between gap-3 px-1 py-2 text-[11px]">
+      {/* Fixed height: a late font swap can't move the hero below it. */}
+      <div className="flex h-9 items-center justify-between gap-3 px-1 text-[11px] overflow-hidden">
         <CopyEmail className="min-h-[32px] -ml-1 px-1 text-[11px]" />
         <p className="font-mono text-zinc-500 tabular-nums shrink-0" aria-label={time ? `Local time in Cebu: ${time}` : undefined}>
           <span className="hidden sm:inline">Cebu </span>

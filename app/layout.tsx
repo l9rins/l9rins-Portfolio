@@ -10,9 +10,12 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Mono is only used for small labels: don't let it compete with the
+// content font for bandwidth on first load.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {

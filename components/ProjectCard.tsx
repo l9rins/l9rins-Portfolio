@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Github } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -31,13 +31,6 @@ interface ProjectProps {
  */
 export function ProjectCard({ project, featured = false }: ProjectProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
 
   const play = () => {
     const v = videoRef.current;
@@ -111,7 +104,6 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
   if (featured) {
     return (
       <article
-        onPointerMove={onPointerMove}
         onPointerEnter={play}
         onPointerLeave={pause}
         onFocus={play}
@@ -143,7 +135,6 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
 
   return (
     <article
-      onPointerMove={onPointerMove}
       onPointerEnter={play}
       onPointerLeave={pause}
       onFocus={play}

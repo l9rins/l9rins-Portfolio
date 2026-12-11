@@ -1,10 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { scrollToId } from "@/lib/scroll";
-import { spring, surface } from "@/lib/motion";
+import { useSlidingPill } from "@/lib/useSlidingPill";
 
 // In page order, so the active pill always moves in the scroll direction.
 const navLinks = [
@@ -42,6 +41,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { containerRef: linksRef, pillRef } = useSlidingPill<HTMLUListElement>(active || null);
 
   useEffect(() => {
     let last = false;
@@ -90,14 +90,8 @@ export function Navbar() {
 
   return (
     <>
-      <motion.nav
-        aria-label="Primary"
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden md:block"
-      >
-        <div className={`flex h-10 px-1.5 rounded-full items-center gap-0.5 ${shell}`}>
+      <nav aria-label="Primary" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden md:block">
+        <div className={`enter-down flex h-10 px-1.5 rounded-full items-center gap-0.5 ${shell}`}>
           <button
             onClick={() => scrollToId("top")}
             className="press bg-white text-black px-4 py-1.5 rounded-full text-[11px] font-bold"
@@ -106,25 +100,20 @@ export function Navbar() {
             MB
           </button>
 
-          <ul className="flex items-center gap-0.5 mx-1">
+          <ul ref={linksRef} className="relative flex items-center gap-0.5 mx-1">
+            <span ref={pillRef} className="pill bg-white rounded-full" aria-hidden="true" />
             {navLinks.map((link) => {
               const isActive = active === link.id;
               return (
                 <li key={link.id}>
                   <button
                     onClick={() => go(link.id)}
+                    data-pill-key={link.id}
                     aria-current={isActive ? "location" : undefined}
                     className={`press relative px-3 py-1.5 text-[11px] font-medium rounded-full transition-colors duration-150 ${
                       isActive ? "text-black" : "text-zinc-400 hover:text-white"
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 bg-white rounded-full"
-                        transition={spring.slide}
-                      />
-                    )}
                     <span className="relative">{link.label}</span>
                   </button>
                 </li>
@@ -142,7 +131,7 @@ export function Navbar() {
             <ArrowRight className="nudge-icon w-3 h-3" aria-hidden="true" />
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
       {/* Mobile */}
       <div className="md:hidden fixed top-3 left-3 right-3 z-50">
@@ -169,15 +158,13 @@ export function Navbar() {
           </button>
         </div>
 
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              ref={menuRef}
-              id="mobile-menu"
-              {...surface}
-              style={{ transformOrigin: "top right" }}
-              className="mt-2 bg-zinc-950/95 backdrop-blur-xl border border-white/[0.08] rounded-xl p-2 shadow-2xl"
-            >
+        <div
+          ref={menuRef}
+          id="mobile-menu"
+          data-open={mobileOpen}
+          inert={!mobileOpen}
+          className="pop-surface mt-2 bg-zinc-950/95 backdrop-blur-xl border border-white/[0.08] rounded-xl p-2 shadow-2xl"
+        >
               <nav aria-label="Mobile">
                 <ul className="flex flex-col gap-0.5">
                   {navLinks.map((link) => (
@@ -195,9 +182,7 @@ export function Navbar() {
                   ))}
                 </ul>
               </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
     </>
   );

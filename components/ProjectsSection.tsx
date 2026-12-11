@@ -1,17 +1,18 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
 import { ProjectCard } from "@/components/ProjectCard";
 import { projects } from "@/lib/projects";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
-import { spring } from "@/lib/motion";
+import { useSlidingPill } from "@/lib/useSlidingPill";
+import type { CSSProperties } from "react";
 import { SITE } from "@/lib/site";
 
 const filters = ['All', 'Blockchain', 'AI/ML', 'Security', 'Infrastructure'];
 
 export function ProjectsSection() {
   const [activeFilter, setActiveFilter] = useState('All');
+  const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(activeFilter);
 
   const filteredProjects = activeFilter === 'All'
     ? projects
@@ -39,10 +40,12 @@ export function ProjectsSection() {
 
         {/* Filter Tabs */}
         <div
+          ref={containerRef}
           role="group"
           aria-label="Filter projects"
-          className="flex flex-wrap gap-1 bg-zinc-900/60 p-1 rounded-full border border-white/[0.06]"
+          className="relative flex flex-wrap gap-1 bg-zinc-900/60 p-1 rounded-full border border-white/[0.06]"
         >
+          <span ref={pillRef} className="pill bg-white rounded-full" aria-hidden="true" />
           {filters.map((filter) => {
             const count = filter === 'All'
               ? projects.length
@@ -52,19 +55,13 @@ export function ProjectsSection() {
                 <button
                   key={filter}
                   onClick={() => setActiveFilter(filter)}
+                  data-pill-key={filter}
                   aria-pressed={activeFilter === filter}
                   className={`press relative px-3 min-h-[32px] text-[11px] font-medium rounded-full transition-colors duration-150 flex items-center gap-1.5 ${activeFilter === filter
                     ? 'text-black'
                     : 'text-zinc-400 hover:text-white'
                     }`}
                 >
-                  {activeFilter === filter && (
-                    <motion.span
-                      layoutId="activeFilter"
-                      className="absolute inset-0 bg-white rounded-full"
-                      transition={spring.slide}
-                    />
-                  )}
                   <span className="relative z-10">{filter}</span>
                   <span className={`relative z-10 text-[8px] font-bold px-1 py-0.5 rounded-full min-w-[18px] text-center ${activeFilter === filter
                     ? 'bg-black/15'
@@ -78,42 +75,22 @@ export function ProjectsSection() {
         </div>
       </div>
 
-      {/* Featured Project (first one, full width) */}
-      <AnimatePresence mode="wait">
+      {/* Featured project, then the grid. Keyed by filter so the CSS
+          entrance (.rise-in, 40ms stagger) replays on every change. */}
+      <div key={activeFilter}>
         {filteredProjects.length > 0 && (
-          <motion.div
-            key={`featured-${activeFilter}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
-            exit={{ opacity: 0, transition: { duration: 0.15 } }}
-            className="mb-5"
-          >
+          <div className="rise-in mb-5">
             <ProjectCard project={filteredProjects[0]} featured />
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
-
-      {/* Project Grid */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={`grid-${activeFilter}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: 0.25 } }}
-          exit={{ opacity: 0, transition: { duration: 0.15 } }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredProjects.slice(1).map((project, index) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: Math.min(index, 6) * 0.04, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div key={project.id} className="rise-in" style={{ "--i": index + 1 } as CSSProperties}>
               <ProjectCard project={project} />
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
-      </AnimatePresence>
+        </div>
+      </div>
 
       {/* Empty state */}
       {filteredProjects.length === 0 && (

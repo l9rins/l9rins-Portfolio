@@ -11,13 +11,7 @@ const osmProvider = (x: number, y: number, z: number) => {
 
 const CEBU: [number, number] = [10.3157, 123.9065];
 
-const FLY_START_ZOOM = 3;
 const FLY_END_ZOOM = 12;
-const FLY_DURATION_MS = 2500;
-
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
-}
 
 const noopSubscribe = () => () => {};
 
@@ -25,72 +19,20 @@ export function LocationMap() {
   // true only in the browser; pigeon-maps needs real layout, so skip it in SSR.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [hovered, setHovered] = useState(false);
-  const [zoom, setZoom] = useState(FLY_START_ZOOM);
-  const [isAnimating, setIsAnimating] = useState(true);
-  const animationRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number | null>(null);
+  // Starts at the final zoom. The "arrival" is a one-time CSS scale on the
+  // map frame (.map-arrive): transform only, so tiles never shift layout and
+  // no React state changes per frame.
+  const [zoom, setZoom] = useState(FLY_END_ZOOM);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Fly-in: effects only run in the browser, so no "mounted" flag is needed.
-  // Reduced motion lands on the final zoom immediately.
+  // pigeon-maps measures its container on mount; in a CSS grid that size can
+  // still be settling, so nudge it to re-measure as the frame resizes.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const id = requestAnimationFrame(() => {
-        setZoom(FLY_END_ZOOM);
-        setIsAnimating(false);
-      });
-      return () => cancelAnimationFrame(id);
-    }
-
-    const animate = (timestamp: number) => {
-      if (!startTimeRef.current) startTimeRef.current = timestamp;
-      const elapsed = timestamp - startTimeRef.current;
-      const progress = Math.min(elapsed / FLY_DURATION_MS, 1);
-      const easedProgress = easeOutCubic(progress);
-
-      setZoom(FLY_START_ZOOM + (FLY_END_ZOOM - FLY_START_ZOOM) * easedProgress);
-
-      if (progress < 1) {
-        animationRef.current = requestAnimationFrame(animate);
-      } else {
-        setIsAnimating(false);
-      }
-    };
-
-    const timeout = setTimeout(() => {
-      animationRef.current = requestAnimationFrame(animate);
-    }, 500);
-
-    return () => {
-      clearTimeout(timeout);
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
-    };
-  }, [mounted]);
-
-  // Force pigeon-maps to recalculate tile coverage after mount.
-  // Pigeon-maps measures container dimensions at mount time, but in a CSS Grid
-  // the container hasn't reached its final size during the first render.
-  // Dispatching resize events catches the grid settling at different stages.
-  useEffect(() => {
-    if (!mounted) return;
-
+    if (!mounted || !containerRef.current) return;
     const fireResize = () => window.dispatchEvent(new Event('resize'));
-    const t1 = setTimeout(fireResize, 100);
-    const t2 = setTimeout(fireResize, 300);
-    const t3 = setTimeout(fireResize, 800);
-
-    let observer: ResizeObserver | undefined;
-    if (containerRef.current) {
-      observer = new ResizeObserver(fireResize);
-      observer.observe(containerRef.current);
-    }
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      observer?.disconnect();
-    };
+    const observer = new ResizeObserver(fireResize);
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
   }, [mounted]);
 
   return (
@@ -106,18 +48,19 @@ export function LocationMap() {
 
       {/* Map — OSM tiles with CSS filter for dark theme */}
       {mounted && (
-        <div style={{ filter: 'invert(1) hue-rotate(200deg) brightness(0.8) contrast(1.1)', width: '100%', height: '100%' }}>
+        // Out of flow (absolute), so the map can never change the frame's height.
+        <div className="map-arrive absolute inset-0" style={{ filter: 'invert(1) hue-rotate(200deg) brightness(0.8) contrast(1.1)' }}>
           <Map
             center={CEBU}
             zoom={zoom}
             provider={osmProvider}
-            mouseEvents={!isAnimating}
-            touchEvents={!isAnimating}
+            mouseEvents
+            touchEvents
             attribution={false}
             animate={false}
             zoomSnap={false}
             onBoundsChanged={({ zoom: newZoom }) => {
-              if (!isAnimating) setZoom(newZoom);
+              setZoom(newZoom);
             }}
           >
             <Overlay anchor={CEBU} offset={[7, 7]}>
@@ -137,10 +80,6 @@ export function LocationMap() {
         </div>
       )}
 
-      {/* Interaction blocker during fly-in */}
-      {isAnimating && (
-        <div className="absolute inset-0 z-[20] cursor-default" />
-      )}
 
       {/* Cloud decoration — fades out on hover */}
       <img

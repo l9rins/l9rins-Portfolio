@@ -1,6 +1,3 @@
-"use client";
-
-import type { PointerEvent } from "react";
 import { Cloud, Code, Brain, Link } from "lucide-react";
 
 const services = [
@@ -41,17 +38,8 @@ const services = [
 function ServiceCard({ service }: { service: typeof services[0] }) {
   const Icon = service.icon;
 
-  // Cursor-aware glare: write the pointer position to CSS vars, no re-render.
-  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-
   return (
     <article
-      onPointerMove={onPointerMove}
       className="glare relative h-full bg-zinc-950/80 border border-white/[0.07] hover:border-white/[0.14] transition-colors duration-[250ms] rounded-xl p-5 min-h-[200px] md:min-h-[240px] flex flex-col"
     >
       <div className="relative z-[2] flex flex-col h-full">
