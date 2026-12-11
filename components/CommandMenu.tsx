@@ -58,6 +58,7 @@ const groups: Group[] = [
       { label: "Top", icon: <ArrowUp size={14} />, keywords: ["home", "start"], run: () => scrollToId("top") },
       { label: "Services", icon: <Code size={14} />, run: () => scrollToId("services") },
       { label: "Work", icon: <Briefcase size={14} />, keywords: ["projects"], run: () => scrollToId("work") },
+      { label: "GitHub activity", icon: <Github size={14} />, keywords: ["contributions", "commits", "graph"], run: () => scrollToId("activity") },
       { label: "About", icon: <User size={14} />, keywords: ["experience", "timeline"], run: () => scrollToId("about") },
       { label: "Contact", icon: <Mail size={14} />, keywords: ["hire", "email"], run: () => scrollToId("contact") },
     ],
