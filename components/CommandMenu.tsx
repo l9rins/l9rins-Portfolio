@@ -12,17 +12,31 @@ import {
   Search,
   Briefcase,
   User,
-  ExternalLink
+  ExternalLink,
+  MessageSquareText,
 } from "lucide-react";
+import { SITE } from "@/lib/site";
+import { ASK_SHORTCUT, isTypingTarget, openAsk } from "@/lib/shortcuts";
 
 export function CommandMenu() {
   const [open, setOpen] = React.useState(false);
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setOpen((open) => !open);
+        return;
+      }
+      // "/" opens Ask Mark, unless the visitor is typing somewhere.
+      if (
+        e.key === ASK_SHORTCUT &&
+        !e.metaKey && !e.ctrlKey && !e.altKey &&
+        !isTypingTarget(e.target)
+      ) {
+        e.preventDefault();
+        setOpen(false);
+        openAsk();
       }
     };
     document.addEventListener("keydown", down);
@@ -87,6 +101,16 @@ export function CommandMenu() {
                     No results found.
                   </Command.Empty>
 
+                  <Command.Group heading="Ask" className="text-[10px] uppercase tracking-wider font-semibold text-zinc-600 px-2 py-2 mb-1">
+                    <CommandItem
+                      icon={<MessageSquareText size={14} />}
+                      label="Ask Mark anything"
+                      shortcut={ASK_SHORTCUT}
+                      keywords={["ask", "question", "chat", "help"]}
+                      onSelect={() => runCommand(openAsk)}
+                    />
+                  </Command.Group>
+
                   <Command.Group heading="Navigation" className="text-[10px] uppercase tracking-wider font-semibold text-zinc-600 px-2 py-2 mb-1">
                     <CommandItem icon={<Home size={14} />} label="Home" onSelect={() => runCommand(() => window.scrollTo({ top: 0, behavior: "smooth" }))} />
                     <CommandItem icon={<Briefcase size={14} />} label="Work" onSelect={() => runCommand(() => document.getElementById("work")?.scrollIntoView({ behavior: "smooth" }))} />
@@ -96,9 +120,9 @@ export function CommandMenu() {
                   </Command.Group>
 
                   <Command.Group heading="Social" className="text-[10px] uppercase tracking-wider font-semibold text-zinc-600 px-2 py-2 mb-1">
-                    <CommandItem icon={<Github size={14} />} label="GitHub" onSelect={() => runCommand(() => window.open("https://github.com/l9rins/", "_blank"))} />
-                    <CommandItem icon={<ExternalLink size={14} />} label="Twitter / X" onSelect={() => runCommand(() => window.open("https://x.com/realmarquee_dev", "_blank"))} />
-                    <CommandItem icon={<ExternalLink size={14} />} label="LinkedIn" onSelect={() => runCommand(() => window.open("https://www.linkedin.com/in/l9rinsishere/", "_blank"))} />
+                    <CommandItem icon={<Github size={14} />} label="GitHub" onSelect={() => runCommand(() => window.open(SITE.github, "_blank", "noopener"))} />
+                    <CommandItem icon={<ExternalLink size={14} />} label="Twitter / X" onSelect={() => runCommand(() => window.open(SITE.x, "_blank", "noopener"))} />
+                    <CommandItem icon={<ExternalLink size={14} />} label="LinkedIn" onSelect={() => runCommand(() => window.open(SITE.linkedin, "_blank", "noopener"))} />
                   </Command.Group>
 
                   <Command.Group heading="Actions" className="text-[10px] uppercase tracking-wider font-semibold text-zinc-600 px-2 py-2 mb-1">
@@ -113,7 +137,7 @@ export function CommandMenu() {
                       icon={<Mail size={14} />}
                       label="Copy Email Address"
                       onSelect={() => runCommand(() => {
-                        navigator.clipboard.writeText("marklorenzbarangan@gmail.com");
+                        navigator.clipboard.writeText(SITE.email);
                       })}
                     />
                   </Command.Group>
@@ -139,16 +163,34 @@ export function CommandMenu() {
   );
 }
 
-function CommandItem({ icon, label, onSelect }: { icon: React.ReactNode; label: string; onSelect: () => void }) {
+function CommandItem({
+  icon,
+  label,
+  onSelect,
+  shortcut,
+  keywords,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onSelect: () => void;
+  shortcut?: string;
+  keywords?: string[];
+}) {
   return (
     <Command.Item
       onSelect={onSelect}
+      keywords={keywords}
       className="group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-zinc-400 hover:text-white hover:bg-white/5 cursor-pointer transition-all aria-selected:bg-white/10 aria-selected:text-white my-0.5"
     >
       <div className="w-8 h-8 rounded-md bg-white/5 border border-white/5 flex items-center justify-center text-zinc-500 group-hover:text-white group-hover:border-white/10 transition-colors">
         {icon}
       </div>
       <span className="font-medium">{label}</span>
+      {shortcut && (
+        <kbd className="ml-auto bg-white/5 border border-white/10 px-1.5 py-0.5 rounded text-zinc-400 font-mono text-[10px] min-w-[20px] text-center">
+          {shortcut}
+        </kbd>
+      )}
     </Command.Item>
   );
 }

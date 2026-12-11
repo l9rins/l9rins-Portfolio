@@ -23,7 +23,6 @@ import { Navbar } from "@/components/Navbar";
 import { WhatIBuild } from "@/components/WhatIBuild";
 import { FAQ } from "@/components/FAQ";
 import { GlowDivider } from "@/components/ui/GlowDivider";
-import { AnimatedGridBackground } from "@/components/ui/AnimatedGridBackground";
 import { StatsBar } from "@/components/ui/StatsCounter";
 import { TestimonialMarquee } from "@/components/TestimonialMarquee";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
@@ -78,38 +77,15 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-black page-spotlight text-white relative font-body">
+    <div className="min-h-screen bg-black text-white relative font-body isolate">
       <Navbar />
 
-      {/* Global Animated Grid Background */}
-      <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
-        <AnimatedGridBackground variant="default" className="absolute inset-0" />
-      </div>
-
-      <div className="stage-light" aria-hidden="true" />
-
-      {/* Background Subtle Glows */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
-        <motion.div
-          className="absolute -top-32 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-white/[0.02] rounded-full blur-[150px]"
-          animate={{
-            opacity: [0.02, 0.04, 0.02],
-            scale: [1, 1.05, 1],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      </div>
+      {/* Signal field: the one background layer. A pre-rendered, ordered-dither
+          "dome" of light behind the hero. Static, 4 KB, scrolls with the page. */}
+      <div className="signal-field" aria-hidden="true" />
 
       {/* ===== HERO SECTION ===== */}
       <section id="hero" className="relative z-10 min-h-[auto] md:min-h-screen pt-16 md:pt-20 pb-6 md:pb-8 max-w-[1100px] mx-auto px-6 md:px-10 flex flex-col">
-
-        <div className="absolute inset-0 z-0 h-[500px] w-full pointer-events-none overflow-hidden" aria-hidden="true">
-          <div className="absolute inset-0 bg-grid-white mask-gradient" />
-        </div>
 
         <motion.div
           variants={staggerContainer}

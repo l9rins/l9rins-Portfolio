@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "./effects.css";
 
 :root {
   --background: #000000;
@@ -44,32 +43,20 @@ video {
   filter: grayscale(100%);
 }
 
-/* Stage light atmosphere */
-.stage-light {
+/* Signal field: the site's single background layer.
+   An ordered-dither (8x8 Bayer) light dome, rendered once to a 4 KB PNG
+   (public/textures/signal.png, 640x400 cells shown at 3px each). */
+.signal-field {
   position: absolute;
-  top: -10%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  height: 500px;
-  background: radial-gradient(50% 50% at 50% 0%,
-      rgba(255, 255, 255, 0.15) 0%,
-      rgba(255, 255, 255, 0) 100%);
-  box-shadow: inset 0 0 100px rgba(16, 185, 129, 0.05);
-  pointer-events: none;
+  inset: 0 0 auto 0;
+  height: 1200px;
   z-index: 0;
-}
-
-/* Grid texture */
-.bg-grid-white {
-  background-size: 50px 50px;
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-}
-
-.mask-gradient {
-  mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+  pointer-events: none;
+  background: url("/textures/signal.png") top center / 1920px 1200px no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.11;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
 
 /* Pigeon-maps fixes */
@@ -213,13 +200,6 @@ h1, h2, h3, h4, h5, h6 {
 
 .animate-border-glow {
   animation: border-glow 3s ease-in-out infinite;
-}
-
-/* Page spotlight */
-.page-spotlight {
-  background:
-    radial-gradient(ellipse 800px 400px at 50% 0%, rgba(255, 255, 255, 0.03), transparent 70%),
-    #000000;
 }
 
 /* Responsive */

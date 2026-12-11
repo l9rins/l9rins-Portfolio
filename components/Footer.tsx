@@ -6,6 +6,7 @@ import {
   Github, Twitter, Linkedin, Mail, Send, MapPin, Globe, ArrowUp, Check, Loader2
 } from "lucide-react";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { SITE } from "@/lib/site";
 
 export function Footer() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
@@ -15,7 +16,7 @@ export function Footer() {
     e.preventDefault();
     const subject = encodeURIComponent(`Portfolio Inquiry from ${formData.name}`);
     const body = encodeURIComponent(formData.message + `\n\nFrom: ${formData.name}\nEmail: ${formData.email}`);
-    window.location.href = `mailto:marklorenzbarangan@gmail.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
     setSubmitted(true);
     setFormData({ name: "", email: "", message: "" });
     setTimeout(() => setSubmitted(false), 4000);
@@ -76,17 +77,17 @@ export function Footer() {
               </motion.div>
               <div>
                 <div className="text-sm font-bold text-white">Mark Lorenz Barangan</div>
-                <div className="text-zinc-500 text-[10px]">marklorenzbarangan@gmail.com</div>
+                <div className="text-zinc-500 text-[10px]">{SITE.email}</div>
               </div>
             </div>
 
             {/* Social Links */}
             <div className="flex gap-2 mb-5">
               {[
-                { icon: Github, href: "https://github.com/l9rins/", label: "GitHub", brandColor: "rgba(255,255,255,0.12)" },
-                { icon: Twitter, href: "https://x.com/realmarquee_dev", label: "Twitter", brandColor: "rgba(29,161,242,0.15)" },
-                { icon: Linkedin, href: "https://www.linkedin.com/in/l9rinsishere/", label: "LinkedIn", brandColor: "rgba(10,102,194,0.15)" },
-                { icon: Mail, href: "mailto:marklorenzbarangan@gmail.com", label: "Email", brandColor: "rgba(234,67,53,0.12)" },
+                { icon: Github, href: SITE.github, label: "GitHub", brandColor: "rgba(255,255,255,0.12)" },
+                { icon: Twitter, href: SITE.x, label: "Twitter", brandColor: "rgba(29,161,242,0.15)" },
+                { icon: Linkedin, href: SITE.linkedin, label: "LinkedIn", brandColor: "rgba(10,102,194,0.15)" },
+                { icon: Mail, href: `mailto:${SITE.email}`, label: "Email", brandColor: "rgba(234,67,53,0.12)" },
               ].map(({ icon: Icon, href, label, brandColor }, i) => (
                 <Magnetic key={i} strength={0.4}>
                   <motion.a

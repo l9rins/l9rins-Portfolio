@@ -9,19 +9,20 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "picsum.photos",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.dribbble.com",
-      },
-      {
-        protocol: "https",
         hostname: "images.unsplash.com",
       },
     ],
   },
   headers: async () => [
+    {
+      // The service worker is now a self-removing kill switch; never let a
+      // browser or CDN cache it, so every visitor picks it up promptly.
+      source: "/sw.js",
+      headers: [
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        { key: "Service-Worker-Allowed", value: "/" },
+      ],
+    },
     {
       source: "/(.*)",
       headers: [

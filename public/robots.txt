@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://marklorenzbarangan.vercel.app/sitemap.xml
