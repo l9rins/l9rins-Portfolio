@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { Briefcase, ChevronRight, Clock, Check } from "lucide-react";
+import { Briefcase, ChevronRight, Check } from "lucide-react";
 
 interface TimelineItem {
   id: number;
@@ -76,17 +76,11 @@ export function Timeline() {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <div className="inline-flex items-center gap-1.5 mb-3">
-            <Clock className="w-3.5 h-3.5 text-zinc-600" />
-            <span className="text-[9px] uppercase tracking-[0.3em] text-[--accent] font-medium">
-              Career History
-            </span>
-          </div>
           <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-            My <span className="text-[--accent]">Journey</span>
+            Experience
           </h2>
-          <p className="text-zinc-500 max-w-md mx-auto text-xs leading-relaxed">
-            A dynamic journey through full-stack development, creative leadership, and digital strategy.
+          <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
+            Full-stack development, creative leadership and digital strategy, most recent first.
           </p>
         </motion.div>
 

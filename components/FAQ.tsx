@@ -1,8 +1,8 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
-import { ChevronDown, Search, HelpCircle, CornerDownRight, X, ThumbsUp, ThumbsDown } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Search, CornerDownRight, X, ThumbsUp, ThumbsDown } from "lucide-react";
 
 const faqs = [
     {
@@ -221,22 +221,14 @@ function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen
 
 function CategoryCount({ category, isActive }: { category: string; isActive: boolean }) {
     const count = faqs.filter(f => f.category === category).length;
-    const [bouncing, setBouncing] = useState(false);
-    const prevActive = useRef(isActive);
-
-    useEffect(() => {
-        if (isActive && !prevActive.current) {
-            setBouncing(true);
-            const t = setTimeout(() => setBouncing(false), 300);
-            return () => clearTimeout(t);
-        }
-        prevActive.current = isActive;
-    }, [isActive]);
-
+    // Pop once when this category becomes active: the key change remounts
+    // the badge, so the entrance runs exactly on activation (no effect/state).
     return (
         <motion.span
-            animate={bouncing ? { scale: [1, 1.3, 1] } : {}}
-            transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+            key={isActive ? "on" : "off"}
+            initial={isActive ? { scale: 0.7 } : false}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.3, ease: [0.34, 1.36, 0.64, 1] }}
             className={`relative z-10 flex items-center justify-center w-4 h-4 rounded-full text-[8px] font-bold ${isActive
                 ? "bg-white text-black"
                 : "bg-zinc-900 text-zinc-600"
@@ -268,7 +260,6 @@ export function FAQ() {
 
     return (
         <section className="py-16 bg-black relative" id="faq">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
 
             <div className="max-w-4xl mx-auto px-4 relative z-10">
                 <motion.div
@@ -277,17 +268,11 @@ export function FAQ() {
                     viewport={{ once: true }}
                     className="text-center mb-10"
                 >
-                    <div className="inline-flex items-center gap-1.5 mb-3">
-                        <HelpCircle className="w-3.5 h-3.5 text-zinc-600" />
-                        <span className="text-[9px] uppercase tracking-[0.3em] text-[--accent] font-medium">
-                            FAQ
-                        </span>
-                    </div>
                     <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-                        Got <span className="text-[--accent]">Questions?</span>
+                        Questions people ask
                     </h2>
-                    <p className="text-zinc-500 max-w-md mx-auto text-xs leading-relaxed">
-                        Common questions about my work, process, and technical approach.
+                    <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
+                        About my work, process and technical approach.
                     </p>
                 </motion.div>
 

@@ -20,7 +20,7 @@ export function StatsCounter({
     prefix = "",
     label,
     icon,
-    duration = 2,
+    duration = 1.2,
     delay = 0,
     className = "",
 }: StatsCounterProps) {
@@ -49,10 +49,17 @@ export function StatsCounter({
 
     useEffect(() => {
         if (isInView) {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                const id = requestAnimationFrame(() => {
+                    count.set(value);
+                    setDisplayValue(value >= 1000 ? `${Math.round(value / 1000)}K` : String(value));
+                });
+                return () => cancelAnimationFrame(id);
+            }
             const timeout = setTimeout(() => {
                 const controls = animate(count, value, {
                     duration,
-                    ease: [0.16, 1, 0.3, 1],
+                    ease: [0.22, 1, 0.36, 1],
                     onUpdate: (latest) => {
                         if (value >= 1000000) {
                             setDisplayValue(`${(latest / 1000000).toFixed(1)}M`);
@@ -73,24 +80,20 @@ export function StatsCounter({
     }, [isInView, value, duration, delay, count]);
 
     return (
-        <motion.div
-            ref={ref}
-            className={`text-center group cursor-default ${className}`}
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <div ref={ref} className={`text-center ${className}`}>
             {/* Icon */}
             {icon && (
-                <div className="flex justify-center mb-2 text-zinc-500 group-hover:text-[--accent] transition-colors duration-200">
+                <div className="flex justify-center mb-2 text-zinc-500" aria-hidden="true">
                     {icon}
                 </div>
             )}
 
             {/* Value with shimmer */}
             <div className="relative inline-block">
-                <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight transition-colors duration-200 group-hover:text-[--accent]">
+                <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight tabular-nums" aria-hidden="true">
                     {prefix}{displayValue}{suffix}
                 </div>
+                <span className="sr-only">{prefix}{value >= 1000 ? `${Math.round(value / 1000)}K` : value}{suffix}</span>
 
                 {/* Shimmer sweep after count-up */}
                 {shimmer && (
@@ -114,10 +117,10 @@ export function StatsCounter({
             </div>
 
             {/* Label */}
-            <div className="text-[10px] md:text-xs text-zinc-500 uppercase tracking-[0.2em] mt-2 font-medium transition-colors duration-200 group-hover:text-zinc-400">
+            <div className="text-[11px] md:text-xs text-zinc-400 mt-2 font-medium">
                 {label}
             </div>
-        </motion.div>
+        </div>
     );
 }
 
@@ -143,11 +146,11 @@ export function StatsBar({ stats, className = "" }: StatsBarProps) {
                 <motion.div
                     key={i}
                     className="relative group/stat"
-                    initial={{ opacity: 0, filter: "blur(10px)", y: 10 }}
-                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={{
-                        delay: 1.8 + i * 0.12,
-                        duration: 0.6,
+                        delay: 0.5 + i * 0.04,
+                        duration: 0.4,
                         ease: [0.22, 1, 0.36, 1],
                     }}
                 >
@@ -157,12 +160,12 @@ export function StatsBar({ stats, className = "" }: StatsBarProps) {
                         prefix={stat.prefix}
                         label={stat.label}
                         icon={stat.icon}
-                        delay={i * 0.1 + 1}
+                        delay={0.6 + i * 0.04}
                     />
                     {/* Divider line between stats */}
                     {i < stats.length - 1 && (
                         <div className="hidden md:block absolute right-[-2rem] top-1/2 -translate-y-1/2 w-px h-12 overflow-hidden">
-                            <div className="w-full h-full bg-gradient-to-b from-transparent via-white/10 to-transparent group-hover/stat:via-white/25 transition-all duration-300" />
+                            <div className="w-full h-full bg-gradient-to-b from-transparent via-white/10 to-transparent" />
                         </div>
                     )}
                 </motion.div>

@@ -28,7 +28,6 @@ export default async function OpenGraphImage() {
           position: "relative",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={signalSrc}
           width={1280}

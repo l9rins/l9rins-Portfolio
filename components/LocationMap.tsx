@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Map, Overlay } from 'pigeon-maps';
 
 // Use standard OSM tiles (free, no API key) with CSS filter for dark look
@@ -19,9 +19,11 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
+const noopSubscribe = () => () => {};
+
 export function LocationMap() {
-  const [time, setTime] = useState('');
-  const [mounted, setMounted] = useState(false);
+  // true only in the browser; pigeon-maps needs real layout, so skip it in SSR.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [hovered, setHovered] = useState(false);
   const [zoom, setZoom] = useState(FLY_START_ZOOM);
   const [isAnimating, setIsAnimating] = useState(true);
@@ -29,26 +31,16 @@ export function LocationMap() {
   const startTimeRef = useRef<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Fly-in: effects only run in the browser, so no "mounted" flag is needed.
+  // Reduced motion lands on the final zoom immediately.
   useEffect(() => {
-    setMounted(true);
-    const update = () => {
-      const now = new Date();
-      setTime(
-        now.toLocaleTimeString('en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-          timeZone: 'Asia/Manila',
-        })
-      );
-    };
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const id = requestAnimationFrame(() => {
+        setZoom(FLY_END_ZOOM);
+        setIsAnimating(false);
+      });
+      return () => cancelAnimationFrame(id);
+    }
 
     const animate = (timestamp: number) => {
       if (!startTimeRef.current) startTimeRef.current = timestamp;
@@ -159,10 +151,15 @@ export function LocationMap() {
         style={{ opacity: hovered ? 0 : 0.18 }}
       />
 
-      {/* Clock */}
-      <div className="absolute top-2.5 right-2.5 z-20 px-2 py-[3px] bg-black/60 backdrop-blur-md border border-white/[0.08] flex items-center">
-        <span className="text-[9px] font-mono text-white/80 tracking-wider tabular-nums">{time}</span>
-      </div>
+      {/* OpenStreetMap attribution (required by the tile usage policy) */}
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute bottom-2 right-2.5 z-30 text-[8px] font-mono text-white/40 hover:text-white/80 transition-colors"
+      >
+        © OpenStreetMap
+      </a>
 
       {/* Label */}
       <div className="absolute bottom-2.5 left-2.5 z-20">

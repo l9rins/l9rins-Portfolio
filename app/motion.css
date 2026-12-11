@@ -1,0 +1,213 @@
+/* ───────────────────────────────────────────────────────────────
+   Motion system: the one place durations, easings and distances live.
+   Scale follows the transitions-dev / transitions-polish tokens.
+   lib/motion.ts mirrors these values for framer-motion.
+   Rules: transform + opacity only; opens slower than closes;
+   hover-in quick, hover-out never delayed; no perpetual decoration.
+   ─────────────────────────────────────────────────────────────── */
+:root {
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --distance-micro: 4px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+
+  --scale-press: 0.97;
+  --scale-large: 0.96;
+
+  --blur-small: 2px;
+  --blur-medium: 3px;
+
+  --focus-ring: 0 0 0 2px #000, 0 0 0 4px rgba(255, 255, 255, 0.9);
+}
+
+/* Keyboard focus: one ring everywhere, only for keyboard users.
+   Text fields are left out: they always match :focus-visible, and each one
+   already shows focus with its own border. */
+:where(a, button, select, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+:where(input, textarea):focus-visible {
+  outline: none;
+}
+
+/* Tactile press for any button-like control. */
+.press {
+  transition: transform var(--duration-quick) var(--ease-smooth-out);
+}
+.press:active {
+  transform: scale(var(--scale-press));
+  transition-duration: var(--duration-micro);
+}
+
+/* Animated underline: grows from the left on hover/focus, retracts to the right. */
+.u-link {
+  position: relative;
+  text-decoration: none;
+}
+.u-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.u-link:hover::after,
+.u-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Arrow nudge inside links/buttons. */
+.nudge > .nudge-icon {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.nudge:hover > .nudge-icon,
+.nudge:focus-visible > .nudge-icon {
+  transform: translateX(3px);
+}
+.nudge-diag:hover > .nudge-icon,
+.nudge-diag:focus-visible > .nudge-icon {
+  transform: translate(2px, 2px);
+}
+
+/* Reveal-on-scroll (components/ui/Reveal.tsx toggles data-shown). */
+/* Hidden only when JS is running, so content never disappears without it. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(var(--distance-medium));
+  transition:
+    opacity var(--duration-very-slow) var(--ease-smooth-out),
+    transform var(--duration-very-slow) var(--ease-smooth-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js .reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Headline word reveal: pure CSS so it runs before hydration. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-medium));
+    transform: translateY(var(--distance-base));
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+.word-in {
+  display: inline-block;
+  animation: word-in var(--duration-very-slow) var(--ease-smooth-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+}
+
+/* Icon swap (transitions-dev 09): two icons share a slot. */
+.icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.icon-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-fast) var(--ease-in-out),
+    transform var(--duration-fast) var(--ease-in-out),
+    filter var(--duration-fast) var(--ease-in-out);
+}
+.icon-swap > [data-state="out"] {
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(var(--blur-small));
+}
+
+/* Cursor-aware glare for cards: JS writes --mx/--my, CSS paints. */
+.glare {
+  position: relative;
+  isolation: isolate;
+}
+.glare::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.07), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glare:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Lift: a hover-in that is quick, and a return that is not delayed. */
+.lift {
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal,
+  .js .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .word-in {
+    animation: none;
+  }
+  .press:active,
+  .lift:hover,
+  .nudge:hover > .nudge-icon {
+    transform: none;
+  }
+}
+
+/* Staggered list entry (command menu results). Delay = --i x 30ms, capped by callers. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-micro));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in var(--duration-fast) var(--ease-smooth-out) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 30ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+}

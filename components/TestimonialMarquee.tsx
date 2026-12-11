@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Quote, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 interface Testimonial {
@@ -138,16 +138,10 @@ export function TestimonialMarquee() {
     return (
         <section className="relative py-12 overflow-hidden">
             <div className="text-center mb-8">
-                <div className="inline-flex items-center gap-1.5 mb-3">
-                    <Quote className="w-3.5 h-3.5 text-zinc-600" />
-                    <span className="text-[9px] uppercase tracking-[0.3em] text-[--accent] font-medium">
-                        People
-                    </span>
-                </div>
                 <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-                    What They <span className="text-[--accent]">Say</span>
+                    What people say
                 </h2>
-                <p className="text-zinc-500 max-w-md mx-auto text-xs leading-relaxed">
+                <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
                     Feedback from colleagues, clients, and collaborators.
                 </p>
             </div>
