@@ -19,7 +19,7 @@ import { SITE } from "@/lib/site";
 import { AskMarkHost } from "@/components/ask/AskMarkHost";
 
 const heroStats = [
-  { value: 24, label: "Open source projects", icon: <Code className="w-3.5 h-3.5" /> },
+  { value: 24, label: "Projects, incl. private", icon: <Code className="w-3.5 h-3.5" /> },
   { value: 10, suffix: "+", label: "Certifications", icon: <Award className="w-3.5 h-3.5" /> },
   { value: 4, suffix: "+", label: "Years of experience", icon: <Briefcase className="w-3.5 h-3.5" /> },
   { value: 830, suffix: "K+", label: "Organic reach generated", icon: <TrendingUp className="w-3.5 h-3.5" /> },

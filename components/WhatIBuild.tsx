@@ -15,7 +15,7 @@ const services = [
     description: "Spring Boot, React, Node.js — end-to-end application development from database to deployment.",
     color: "from-white/20 to-white/10",
     accentColor: "#ffffff",
-    stats: { value: "24", label: "Projects" },
+    stats: { value: "24", label: "Projects, incl. private" },
   },
   {
     icon: Brain,
