@@ -87,7 +87,7 @@ export function StatsCounter({ value, suffix = "", prefix = "", label, icon, dur
                 <span className="stat-shimmer" aria-hidden="true" />
             </div>
             <div className="flex items-center gap-1.5 text-[11px] md:text-xs text-zinc-400 mt-3 font-medium">
-                {icon && <span className="text-zinc-500 shrink-0" aria-hidden="true">{icon}</span>}
+                {icon && <span className="text-zinc-400 shrink-0" aria-hidden="true">{icon}</span>}
                 {label}
             </div>
         </div>
@@ -112,9 +112,6 @@ export function StatsBar({ stats, className = "" }: { stats: StatItem[]; classNa
         <div className={`stats-grid grid grid-cols-2 md:grid-cols-4 ${className}`}>
             {stats.map((stat, i) => (
                 <div key={i} className="stats-cell tile-in relative px-5 md:px-6 py-6 md:py-7" style={{ "--i": i + 5 } as CSSProperties}>
-                    <span className="absolute top-3 right-3 font-mono text-[9px] text-zinc-600 tabular-nums" aria-hidden="true">
-                        {String(i + 1).padStart(2, "0")}
-                    </span>
                     <StatsCounter
                         value={stat.value}
                         suffix={stat.suffix}

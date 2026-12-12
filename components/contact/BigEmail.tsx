@@ -31,7 +31,7 @@ export function BigEmail() {
         <span className="big-email-text">
           {user}
           <wbr />
-          <span className="text-zinc-500">@{domain}</span>
+          <span className="text-zinc-400">@{domain}</span>
         </span>
         <span className="big-email-hint font-mono" aria-hidden="true">
           <span className="icon-swap w-3 h-3">

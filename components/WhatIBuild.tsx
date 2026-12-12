@@ -60,9 +60,6 @@ function ServiceCard({ service, index }: { service: (typeof services)[number]; i
     >
       <Instrument kind={service.kind} reel={service.proof.reel} at={service.proof.at} label={service.label} />
       <div className="relative z-[2] flex flex-col flex-grow px-3 pt-4 pb-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500 mb-2">
-          {String(index + 1).padStart(2, "0")} <span className="text-zinc-700">/</span> {service.stat.value} {service.stat.label}
-        </p>
         <h3 className="text-base font-semibold text-white tracking-tight mb-1.5">{service.title}</h3>
         <p className="text-zinc-400 text-xs leading-relaxed mb-4 flex-grow max-w-[52ch]">{service.description}</p>
         <TransitionLink
@@ -70,7 +67,7 @@ function ServiceCard({ service, index }: { service: (typeof services)[number]; i
           type="nav-forward"
           className="svc-proof roll-host nudge nudge-diag self-start inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 hover:text-white"
         >
-          <span className="text-zinc-500">See it in</span> {service.proof.name}
+          <span className="text-zinc-400">See it in</span> {service.proof.name}
           <ArrowUpRight className="nudge-icon w-3.5 h-3.5" aria-hidden="true" />
         </TransitionLink>
       </div>
@@ -84,7 +81,7 @@ export function WhatIBuild() {
       <div className="sec-head text-center mb-10">
         <SectionIndex id="services" align="center" />
         <h2 id="services-title" className="sec-title text-white mb-2">
-          What I <span className="ac">build</span>
+          What I build
         </h2>
         <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
           Four fields, and the project that proves each one.

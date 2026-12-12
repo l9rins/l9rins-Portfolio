@@ -13,9 +13,10 @@ import { useEffect, useRef, useState } from "react";
  *  ai     an answer streams in token by token, then clears
  *  chain  blocks assemble, link, and slide along the chain
  *
- * Hovering (or focusing) the card speeds the instrument up and, after a short
- * dwell, crossfades to the matching project's reel. It only animates while on
- * screen; with reduced motion it shows a still frame and no video.
+ * At rest each instrument holds a still frame. Hovering (or focusing) the
+ * card sets it running and, after a short dwell, crossfades to the matching
+ * project's reel; on touch screens it runs while the card is mid-screen.
+ * With reduced motion it stays a still frame and shows no video.
  */
 export type InstrumentKind = "cloud" | "stack" | "ai" | "chain";
 
@@ -167,13 +168,6 @@ const scenes: Record<InstrumentKind, (c: Ctx, t: number, W: number, H: number, h
   },
 };
 
-const CAPTIONS: Record<InstrumentKind, [string, string]> = {
-  cloud: ["iam policy", "scanning"],
-  stack: ["request", "ui → api → db"],
-  ai: ["coach", "streaming"],
-  chain: ["ledger", "new block"],
-};
-
 export function Instrument({ kind, reel, at = 3, label }: { kind: InstrumentKind; reel?: string; at?: number; label: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -191,7 +185,10 @@ export function Instrument({ kind, reel, at = 3, label }: { kind: InstrumentKind
     const host = wrap.closest<HTMLElement>("[data-instrument-host]") ?? wrap;
 
     let W = 0, H = 0, img: ImageData | null = null, buf = new Uint32Array(0);
-    let visible = false, frameId = 0, last = 0, t = 1.2, hot = 0, hotTarget = 0, dwell: ReturnType<typeof setTimeout> | undefined;
+    // One moving thing at a time: on a mouse the instrument runs only while its
+    // card is hovered or focused; on touch, while the card sits mid-screen.
+    const touch = window.matchMedia("(hover: none)").matches;
+    let visible = false, engaged = false, frameId = 0, last = 0, t = 1.2, hot = 0, hotTarget = 0, dwell: ReturnType<typeof setTimeout> | undefined;
 
     const layout = () => {
       W = Math.max(8, Math.round(wrap.offsetWidth / CELL));
@@ -227,10 +224,11 @@ export function Instrument({ kind, reel, at = 3, label }: { kind: InstrumentKind
         t += dt * (1 + hot * 0.7);
         draw();
       }
-      if (visible) frameId = requestAnimationFrame(loop);
+      const settling = Math.abs(hotTarget - hot) > 0.01;
+      if (visible && (engaged || settling)) frameId = requestAnimationFrame(loop);
     };
     const start = () => {
-      if (!frameId && visible && !reduce) {
+      if (!frameId && visible && engaged && !reduce) {
         last = 0;
         frameId = requestAnimationFrame(loop);
       }
@@ -248,9 +246,19 @@ export function Instrument({ kind, reel, at = 3, label }: { kind: InstrumentKind
       if (visible) start();
     });
     io.observe(wrap);
+    // touch: "engaged" while the card crosses the middle band of the screen
+    const mid = touch
+      ? new IntersectionObserver(([e]) => {
+          engaged = e.isIntersecting;
+          if (engaged) start();
+        }, { rootMargin: "-35% 0px -35% 0px" })
+      : null;
+    mid?.observe(wrap);
 
     const enter = () => {
       hotTarget = 1;
+      engaged = true;
+      start();
       if (reduce || !reel) return;
       clearTimeout(dwell);
       dwell = setTimeout(() => {
@@ -263,6 +271,7 @@ export function Instrument({ kind, reel, at = 3, label }: { kind: InstrumentKind
     };
     const leave = () => {
       hotTarget = 0;
+      if (!touch) engaged = false;
       clearTimeout(dwell);
       setShowReel(false);
       videoRef.current?.pause();
@@ -274,6 +283,7 @@ export function Instrument({ kind, reel, at = 3, label }: { kind: InstrumentKind
     return () => {
       ro.disconnect();
       io.disconnect();
+      mid?.disconnect();
       if (frameId) cancelAnimationFrame(frameId);
       clearTimeout(dwell);
       host.removeEventListener("pointerenter", enter);
@@ -289,10 +299,6 @@ export function Instrument({ kind, reel, at = 3, label }: { kind: InstrumentKind
       {reel && (
         <video ref={videoRef} src={reel} muted playsInline loop preload="none" aria-hidden="true" tabIndex={-1} className="instrument-reel" />
       )}
-      <span className="instrument-cap font-mono" aria-hidden="true">
-        <span className="instrument-live" />
-        {CAPTIONS[kind][0]} <span className="text-zinc-500">· {showReel ? "watching the reel" : CAPTIONS[kind][1]}</span>
-      </span>
       <span className="media-reg media-reg-tl" aria-hidden="true" />
       <span className="media-reg media-reg-tr" aria-hidden="true" />
       <span className="media-reg media-reg-bl" aria-hidden="true" />

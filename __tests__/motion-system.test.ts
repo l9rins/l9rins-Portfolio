@@ -38,7 +38,8 @@ describe("projects", () => {
 
 describe("sections", () => {
   it("number in page order", () => {
-    expect(sectionIndex("services")).toEqual({ n: "01", total: pad2(SECTIONS.length), label: "Services" });
+    expect(sectionIndex("work")).toEqual({ n: "01", total: pad2(SECTIONS.length), label: "Work" });
+    expect(sectionIndex("services").n).toBe("04");
     expect(sectionIndex("contact").n).toBe(pad2(SECTIONS.length));
   });
 });

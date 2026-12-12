@@ -73,7 +73,7 @@ export function ProjectCard({ project, featured = false }: { project: Project; f
     <dl className="grid grid-cols-3 gap-3 py-3 border-y border-white/[0.06]">
       {project.stats.map((s) => (
         <div key={s.label}>
-          <dt className="text-[11px] text-zinc-500">{s.label}</dt>
+          <dt className="text-[11px] text-zinc-400">{s.label}</dt>
           <dd className="text-sm font-semibold text-white">{s.value}</dd>
         </div>
       ))}
@@ -86,7 +86,6 @@ export function ProjectCard({ project, featured = false }: { project: Project; f
         <div className="relative aspect-video md:aspect-auto md:min-h-[400px]">{media}</div>
         <div className="relative z-[2] p-5 md:p-8 flex flex-col gap-6 justify-between">
           <div>
-            <p className="text-xs text-zinc-500 mb-3 font-mono">Featured</p>
             <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-3">{title}</h3>
             <p className="text-zinc-400 text-sm md:text-[15px] leading-relaxed mb-5 max-w-[52ch]">{project.description}</p>
             <ul className="chip-row flex flex-wrap gap-1.5 mb-6" aria-label="Built with">

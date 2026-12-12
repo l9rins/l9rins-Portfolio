@@ -1,6 +1,6 @@
 import { Fragment, Suspense, ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { Code, Award, Briefcase, TrendingUp, FileText } from "lucide-react";
-import { TechMarquee, TECH_COUNT } from "@/components/TechMarquee";
+import { StackLine } from "@/components/hero/StackLine";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { Timeline } from "@/components/Timeline";
 import { Footer } from "@/components/Footer";
@@ -63,15 +63,14 @@ function Sec({ id, domId, label, className = "", children }: { id: SectionId; do
  * mono captions), so the hero's side tiles read as the same family of
  * instruments. Captions run up the sides when the content fills the middle.
  */
-function FeedHud({ left, right, vertical = false }: { left: string; right: string; vertical?: boolean }) {
+function FeedHud({ left }: { left?: string }) {
   return (
-    <div className={`media-hud feed-hud ${vertical ? "feed-hud-v" : ""}`} aria-hidden="true">
+    <div className="media-hud feed-hud" aria-hidden="true">
       <span className="media-reg media-reg-tl" />
       <span className="media-reg media-reg-tr" />
       <span className="media-reg media-reg-bl" />
       <span className="media-reg media-reg-br" />
-      <span className="media-cap media-cap-tl">{left}</span>
-      <span className={`media-cap media-cap-tr ${vertical ? "feed-hint" : ""}`}>{right}</span>
+      {left && <span className="media-cap media-cap-tl">{left}</span>}
     </div>
   );
 }
@@ -159,32 +158,22 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
             {/* PROFILE PHOTO */}
             <div {...tile(1)} className="tile-in hero-side hero-feed media-host hidden md:flex md:col-span-4 h-full min-h-[220px] items-center justify-center relative rounded-xl bg-zinc-950/85 border border-white/[0.08] overflow-hidden">
               <HeroPhoto />
-              <FeedHud left="Portrait" right="Drag ↔" vertical />
+              <FeedHud />
             </div>
 
             {/* LOCATION MAP */}
             <div {...tile(2)} className="tile-in hero-side hero-side-2 hero-feed media-host relative md:col-span-4 h-full min-h-[120px] md:min-h-[140px]" data-cursor-label="Drag the map">
               <HeroMap />
-              <FeedHud left="10.3157° N · 123.9065° E" right="Cebu, PH" />
+              <FeedHud left="10.3157° N · 123.9065° E" />
             </div>
 
             {/* TECH STACK */}
-            {/* Opaque like the other tiles: the live field behind used to show
-                straight through and wash the chips out. A mono label leads, in
-                the hero's instrument voice. */}
             <div {...tile(3)} className="tile-in hero-strip md:col-span-12">
-              <div className="tech-strip relative rounded-xl border border-white/[0.08] bg-zinc-950/85 py-2.5 pl-4 pr-2 flex items-center gap-3 overflow-hidden">
-                <p className="shrink-0 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-400 pr-3 tech-strip-label">
-                  <span className="tech-strip-dot" aria-hidden="true" />
-                  Stack
-                  <span className="text-zinc-600 tabular-nums">{String(TECH_COUNT).padStart(2, "0")}</span>
-                </p>
-                <TechMarquee />
-              </div>
+              <StackLine />
             </div>
           </div>
 
-          <div {...tile(4)} className="tile-in hero-strip hero-strip-2 mt-2 relative rounded-xl bg-zinc-950/85 border border-white/[0.08] overflow-hidden">
+          <div {...tile(4)} className="tile-in hero-strip hero-strip-2 relative">
             <div className="hero-rule hero-rule-stats" aria-hidden="true">
               <span className="hero-rule-tex" />
               <span className="hero-rule-head" />
@@ -194,14 +183,6 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
         </section>
 
         <SectionHUD />
-
-        <DitherRule />
-
-        <Sec id="services" domId="services" className="bg-black py-14">
-          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-            <WhatIBuild />
-          </Reveal>
-        </Sec>
 
         <DitherRule />
 
@@ -215,15 +196,16 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
         <DitherRule />
 
-        <Sec id="activity" className="bg-black py-6">
+        <Sec id="about" domId="about" label="About" className="bg-black py-6">
           <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-            <Suspense>{activity}</Suspense>
+            <Suspense>
+              <Timeline />
+            </Suspense>
           </Reveal>
         </Sec>
 
         <DitherRule />
 
-        {/* Full-bleed: the marquee runs edge to edge */}
         <Sec id="testimonials" domId="testimonials">
           <Reveal>
             <TestimonialMarquee />
@@ -232,11 +214,17 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
         <DitherRule />
 
-        <Sec id="about" domId="about" label="About" className="bg-black py-6">
+        <Sec id="services" domId="services" className="bg-black py-14">
           <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-            <Suspense>
-              <Timeline />
-            </Suspense>
+            <WhatIBuild />
+          </Reveal>
+        </Sec>
+
+        <DitherRule />
+
+        <Sec id="activity" className="bg-black py-6">
+          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
+            <Suspense>{activity}</Suspense>
           </Reveal>
         </Sec>
 

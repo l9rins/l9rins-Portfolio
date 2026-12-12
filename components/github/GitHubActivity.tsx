@@ -16,7 +16,7 @@ export async function GitHubActivity() {
         <div className="sec-head">
           <SectionIndex id="activity" />
           <h2 id="activity-title" className="sec-title text-white mb-2">
-            GitHub <span className="ac">activity</span>
+            GitHub activity
           </h2>
           <p className="text-zinc-400 text-xs leading-relaxed max-w-md">
             Every contribution to{" "}
@@ -33,17 +33,17 @@ export async function GitHubActivity() {
         </div>
         <dl className="grid grid-cols-3 gap-x-6 gap-y-1 font-mono text-[11px] tabular-nums">
           <div>
-            <dt className="text-zinc-500">Contributions</dt>
+            <dt className="text-zinc-400">Contributions</dt>
             <dd className="text-white text-sm">{a.total.toLocaleString("en-US")}</dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Longest streak</dt>
+            <dt className="text-zinc-400">Longest streak</dt>
             <dd className="text-white text-sm">
               {a.longestStreak} {a.longestStreak === 1 ? "day" : "days"}
             </dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Busiest day</dt>
+            <dt className="text-zinc-400">Busiest day</dt>
             <dd className="text-white text-sm">{busiest}</dd>
           </div>
         </dl>
@@ -51,7 +51,7 @@ export async function GitHubActivity() {
 
       <ContributionGrid weeks={a.weeks} />
 
-      <p className="mt-3 font-mono text-[11px] text-zinc-500">
+      <p className="mt-3 font-mono text-[11px] text-zinc-400">
         {a.source === "snapshot" ? `Saved copy from ${updated}; GitHub didn't respond.` : `Updated ${updated}. Refreshes every 6 hours.`}
       </p>
     </section>

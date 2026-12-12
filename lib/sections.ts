@@ -2,12 +2,14 @@
  * Home page sections in order. Drives the section index labels ("02 / 07"),
  * the section HUD, and the numbers in the mobile menu, so they always agree.
  */
+// Proof first: what was built, where, and what people said, before the
+// offer (Services) and the supporting detail.
 export const SECTIONS = [
-  { id: "services", label: "Services" },
   { id: "work", label: "Work" },
-  { id: "activity", label: "Activity" },
-  { id: "testimonials", label: "Testimonials" },
   { id: "about", label: "Experience" },
+  { id: "testimonials", label: "Testimonials" },
+  { id: "services", label: "Services" },
+  { id: "activity", label: "Activity" },
   { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ] as const;

@@ -11,9 +11,9 @@ import { sectionIndex, type SectionId } from "@/lib/sections";
 
 // In page order, so the active pill always moves in the scroll direction.
 const navLinks = [
-  { id: "services", label: "Services" },
   { id: "work", label: "Work" },
   { id: "about", label: "About" },
+  { id: "services", label: "Services" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -209,7 +209,7 @@ export function Navbar() {
                     }`}
                   >
                     {link.label}
-                    <span className="font-mono text-[10px] opacity-50" aria-hidden="true">{sectionIndex(link.id as SectionId).n}</span>
+                    <span className="font-mono text-[11px] opacity-50" aria-hidden="true">{sectionIndex(link.id as SectionId).n}</span>
                   </button>
                 </li>
               ))}

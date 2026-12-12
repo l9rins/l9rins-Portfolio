@@ -77,33 +77,6 @@
   z-index: 2;
   border-color: rgba(255, 255, 255, 0.35);
 }
-.instrument-cap {
-  position: absolute;
-  left: 22px;
-  bottom: 12px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.6);
-  font-size: 9px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #e4e4e7;
-}
-.instrument-live {
-  width: 5px;
-  height: 5px;
-  background: #fff;
-  opacity: 0.8;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .instrument-live {
-    animation: stack-blink 1.6s steps(2, jump-none) infinite;
-  }
-}
 .svc-proof {
   transition: color var(--duration-fast) var(--ease-out);
 }
@@ -309,7 +282,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-size: 9px;
+  font-size: 11px;
   color: #d4d4d8;
   border: 1px solid rgba(255, 255, 255, 0.14);
   transition:
@@ -330,16 +303,16 @@
   position: absolute;
   top: 10px;
   right: 4px;
-  font-size: 9px;
-  color: #52525b;
+  font-size: 11px;
+  color: #8e8e96;
 }
 .stage-hint {
   margin-top: 14px;
   text-align: center;
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #52525b;
+  color: #8e8e96;
 }
 @media (max-width: 900px) {
   .stage-strip {
@@ -430,13 +403,13 @@
 .ledger-when {
   display: flex;
   flex-direction: column;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   color: #d4d4d8;
   letter-spacing: 0.02em;
 }
 .ledger-result {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.03em;
   color: #a1a1aa;
   padding: 4px 8px;
@@ -575,8 +548,8 @@
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  font-size: 10px;
-  color: #93939c;
+  font-size: 11px;
+  color: #a1a1aa;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -624,9 +597,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.02em;
-  color: #93939c;
+  color: #a1a1aa;
   padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -654,7 +627,7 @@
   }
 }
 .visit-pill {
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.03em;
   color: #a1a1aa;
   padding: 7px 14px;
@@ -690,8 +663,8 @@
   letter-spacing: 0.02em;
 }
 .pindex-count {
-  font-size: 9px;
-  color: #71717a;
+  font-size: 11px;
+  color: #a1a1aa;
 }
 .pindex-row {
   position: relative;
@@ -723,10 +696,10 @@
 .pindex-tag,
 .pindex-badge,
 .pindex-live {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #93939c;
+  color: #a1a1aa;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   padding: 1px 6px;
@@ -734,19 +707,19 @@
 }
 .pindex-tagline {
   font-size: 12px;
-  color: #93939c;
+  color: #a1a1aa;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .pindex-lang {
-  font-size: 10px;
-  color: #71717a;
+  font-size: 11px;
+  color: #a1a1aa;
   text-align: right;
   letter-spacing: 0.02em;
 }
 .pindex-go {
-  color: #52525b;
+  color: #8e8e96;
   transition:
     color var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-smooth-out);
@@ -883,7 +856,7 @@
   left: 14px;
   bottom: 11px;
   z-index: 1;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #a1a1aa;
@@ -956,9 +929,21 @@
     display: flex;
     justify-content: space-between;
     margin-top: 10px;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #71717a;
+    color: #a1a1aa;
   }
+}
+
+/* ── FAQ: hairline rows, not boxes ───────────────────────────── */
+.faq-list {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.faq-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.faq-row[data-open="true"] {
+  border-bottom-color: rgba(255, 255, 255, 0.22);
 }

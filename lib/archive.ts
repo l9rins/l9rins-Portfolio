@@ -42,7 +42,10 @@ export const archive: ArchiveEntry[] = [
 
 export const repoUrl = (repo: string) => `${SITE.github}/${repo}`;
 
-export function archiveByYear() {
-  const years = [...new Set(archive.map((a) => a.year))].sort((a, b) => b - a);
-  return years.map((year) => ({ year, items: archive.filter((a) => a.year === year) }));
+/** The index under the work grid: everything except the featured case studies (already above it). */
+export const indexEntries = archive.filter((a) => !a.caseStudy);
+
+export function archiveByYear(list: ArchiveEntry[] = indexEntries) {
+  const years = [...new Set(list.map((a) => a.year))].sort((a, b) => b - a);
+  return years.map((year) => ({ year, items: list.filter((a) => a.year === year) }));
 }

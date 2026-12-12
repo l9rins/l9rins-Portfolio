@@ -75,7 +75,7 @@ export function AskButton() {
     >
       <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
       Ask me anything
-      <kbd data-pressed={pressed} className="kbd-key hidden md:inline px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[10px] text-zinc-400">
+      <kbd data-pressed={pressed} className="kbd-key hidden md:inline px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[11px] text-zinc-400">
         {ASK_SHORTCUT}
       </kbd>
     </button>

@@ -262,19 +262,13 @@ export function TestimonialMarquee() {
                   </span>
                   <span className="min-w-0 text-left">
                     <span className="block text-xs font-semibold text-white truncate">{t.name}</span>
-                    <span className="block text-[10px] text-zinc-500 leading-snug stage-role">{t.role}</span>
+                    <span className="block text-[11px] text-zinc-400 leading-snug stage-role">{t.role}</span>
                   </span>
-                </span>
-                <span className="stage-index font-mono" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
                 </span>
               </button>
             );
           })}
         </div>
-        <p className="stage-hint font-mono" aria-hidden="true">
-          {!auto || reduce ? "← → to browse" : running ? "Auto-playing · pick a name to stay on it" : "Paused while you read"}
-        </p>
       </div>
     </section>
   );

@@ -83,7 +83,6 @@ export function Footer({ status }: { status?: ReactNode }) {
       <div id="contact-form" className="max-w-[1100px] mx-auto px-6 md:px-10 py-10 md:py-14 border-t border-white/[0.04]">
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14">
           <Reveal>
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500 mb-3">Write to me</p>
             <BigEmail />
             <TimeOverlap />
             <div className="flex flex-wrap items-center gap-2 mt-6">
@@ -105,13 +104,12 @@ export function Footer({ status }: { status?: ReactNode }) {
                   <Icon className="social-icon w-4 h-4" aria-hidden="true" />
                 </a>
               ))}
-              <span className="ml-1 text-[11px] text-zinc-500">Cebu City, Philippines</span>
+              <span className="ml-1 text-[11px] text-zinc-400">Cebu City, Philippines</span>
             </div>
           </Reveal>
 
           {/* Right: Contact Form */}
           <Reveal delay={40}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500 mb-3">Or send a brief</p>
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="contact-form space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <input
@@ -128,7 +126,7 @@ export function Footer({ status }: { status?: ReactNode }) {
                     setFormData({ ...formData, name: e.target.value });
                     if (errors.name) setErrors({ ...errors, name: undefined });
                   }}
-                  className="bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200"
+                  className="bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200"
                 />
                 <input
                   type="email"
@@ -144,7 +142,7 @@ export function Footer({ status }: { status?: ReactNode }) {
                     setFormData({ ...formData, email: e.target.value });
                     if (errors.email) setErrors({ ...errors, email: undefined });
                   }}
-                  className="bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200"
+                  className="bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200"
                 />
               </div>
               <textarea
@@ -160,7 +158,7 @@ export function Footer({ status }: { status?: ReactNode }) {
                   if (errors.message) setErrors({ ...errors, message: undefined });
                 }}
                 rows={4}
-                className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200 resize-none min-h-[80px]"
+                className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200 resize-none min-h-[80px]"
               />
               {Object.values(errors).some(Boolean) && (
                 <ul className="form-errors flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-rose-300" role="alert">
@@ -197,11 +195,11 @@ export function Footer({ status }: { status?: ReactNode }) {
       <div className="border-t border-white/[0.04]">
         <div className="max-w-[1100px] mx-auto px-6 md:px-10 py-5">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-zinc-500 text-[11px]">
+            <p className="text-zinc-400 text-[11px]">
               © {new Date().getFullYear()} {SITE.name}. Built with Next.js, deployed on Vercel.
             </p>
 
-            <p className="font-mono text-[11px] text-zinc-500 tabular-nums">
+            <p className="font-mono text-[11px] text-zinc-400 tabular-nums">
               <LoadTime />
             </p>
 
