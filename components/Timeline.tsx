@@ -76,7 +76,7 @@ export function Timeline() {
         <div className="sec-head">
           <SectionIndex id="about" />
           <h2 id="history-title" className="sec-title text-white mb-3">
-            Where I&apos;ve <span className="ac">worked</span>
+            Where I&apos;ve worked
           </h2>
           <p className="text-zinc-400 max-w-xs text-xs leading-relaxed">
             Engineering and creative leadership, most recent first. Open a role for the detail.

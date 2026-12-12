@@ -13,7 +13,6 @@ import { TestimonialMarquee } from "@/components/TestimonialMarquee";
 import { HeroPhoto, HeroMap, ViewWorkButton, AskButton } from "@/components/HeroClient";
 import { HeroMeta } from "@/components/HeroMeta";
 import { HeroField } from "@/components/hero/HeroField";
-import { HeroGreeting } from "@/components/hero/HeroGreeting";
 import { LiveStatus } from "@/components/contact/LiveStatus";
 import { SectionHUD } from "@/components/SectionHUD";
 import { SITE } from "@/lib/site";
@@ -114,7 +113,6 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
                     <span className="status-dot w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     Open to work
                   </p>
-                  <HeroGreeting />
                 </div>
 
                 <h1

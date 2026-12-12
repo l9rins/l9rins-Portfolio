@@ -1,9 +1,10 @@
 /* ───────────────────────────────────────────────────────────────
    Sections below the hero.
 
-   Type: Geist carries everything; the accent voice (Instrument Serif
-   italic, .ac) appears once per heading, in the greeting, the featured
-   quote and the contact line. Never for body text, never twice in a row.
+   Type: Geist carries everything, headings in Geist 600. The accent voice
+   (Instrument Serif italic) appears exactly twice: the featured client
+   quote (.fq-text) and "Let's talk." in the Contact heading (.ac). Keep it
+   that way: used anywhere else it turns back into decoration.
 
    Colour: the site is black and white. The reels "develop" into colour
    on hover; the green status dot is the only other colour. New UI adds
@@ -31,7 +32,7 @@
   font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);
   line-height: 1.04;
   letter-spacing: -0.035em;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ── Services: instrument windows ────────────────────────────── */
@@ -875,7 +876,9 @@
   left: 14px;
   bottom: 26px;
   z-index: 1;
-  font-size: 22px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: #fff;
 }
 .pindex-preview-meta {
@@ -891,28 +894,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pindex-preview-card {
     transition: opacity 120ms linear;
-    transform: none;
-  }
-}
-
-/* ── Hero greeting ───────────────────────────────────────────── */
-.hero-greeting {
-  font-size: 17px;
-  line-height: 1.2;
-  color: #d4d4d8;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 600ms var(--ease-smooth-out) 500ms,
-    transform 600ms var(--ease-smooth-out) 500ms;
-}
-.hero-greeting[data-on="true"] {
-  opacity: 1;
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-greeting {
-    transition: none;
     transform: none;
   }
 }

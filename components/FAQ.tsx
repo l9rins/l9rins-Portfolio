@@ -169,7 +169,7 @@ export function FAQ() {
                 <div className="sec-head mb-6">
                     <SectionIndex id="faq" />
                     <h2 id="faq-title" className="sec-title text-white mb-3">
-                        Questions people <span className="ac">ask</span>
+                        Questions people ask
                     </h2>
                     <p className="text-zinc-400 max-w-xs text-xs leading-relaxed">
                         About my work, process and how I build. Not here? Ask me directly.

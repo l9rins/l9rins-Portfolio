@@ -183,7 +183,7 @@ export function ProjectIndex() {
             ) : (
               <canvas ref={plateRef} className="pindex-preview-plate" />
             )}
-            <span className="pindex-preview-name ac">{active?.name}</span>
+            <span className="pindex-preview-name">{active?.name}</span>
             <span className="pindex-preview-meta font-mono">
               {active?.year} · {active?.lang}
             </span>

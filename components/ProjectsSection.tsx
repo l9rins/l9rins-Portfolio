@@ -29,7 +29,7 @@ export function ProjectsSection() {
           <div className="sec-head">
             <SectionIndex id="work" />
             <h2 id="work-title" className="sec-title text-white mb-2">
-              Selected <span className="ac">work</span>
+              Selected work
             </h2>
             <p className="text-zinc-500 max-w-md text-xs leading-relaxed">
               Four projects with full case studies, then everything else on GitHub.

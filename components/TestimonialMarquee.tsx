@@ -192,7 +192,7 @@ export function TestimonialMarquee() {
       <div className="sec-head text-center mb-10 px-6">
         <SectionIndex id="testimonials" align="center" />
         <h2 id="testimonials-title" className="sec-title text-white mb-2">
-          What people <span className="ac">say</span>
+          What people say
         </h2>
         <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
           Five people I&apos;ve built for, in their own words.

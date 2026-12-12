@@ -84,7 +84,7 @@ export function WhatIBuild() {
       <div className="sec-head text-center mb-10">
         <SectionIndex id="services" align="center" />
         <h2 id="services-title" className="sec-title text-white mb-2">
-          What I <span className="ac">build</span>
+          What I build
         </h2>
         <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
           Four fields, and the project that proves each one.
