@@ -112,7 +112,7 @@ export function ProjectIndex() {
     <div className="pindex" onPointerLeave={() => setActive(null)}>
       <div className="pindex-head">
         <h3 className="text-sm font-semibold text-white tracking-tight">Everything else</h3>
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">
+        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500">
           {publicCount} public repos <span className="text-zinc-700">·</span> more in private
         </p>
       </div>

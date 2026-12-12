@@ -70,11 +70,11 @@ export function TimeOverlap() {
     <div className="overlap" aria-live="polite">
       <div className="overlap-clocks font-mono">
         <span>
-          <span className="text-zinc-400">you</span> <time suppressHydrationWarning>{r?.you ?? "--:--"}</time>
+          <span className="text-zinc-500">you</span> <time suppressHydrationWarning>{r?.you ?? "--:--"}</time>
         </span>
         <span className="overlap-bridge" aria-hidden="true" />
         <span>
-          <span className="text-zinc-400">cebu</span> <time suppressHydrationWarning>{r?.cebu ?? "--:--"}</time>
+          <span className="text-zinc-500">cebu</span> <time suppressHydrationWarning>{r?.cebu ?? "--:--"}</time>
         </span>
       </div>
       <p className="text-xs text-zinc-300 leading-relaxed mt-3 min-h-[2.6em]">

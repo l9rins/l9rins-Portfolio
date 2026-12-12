@@ -124,13 +124,19 @@ export function ProjectMedia({
         <span className="media-reg media-reg-tr" />
         <span className="media-reg media-reg-bl" />
         <span className="media-reg media-reg-br" />
-        {/* Only while playing: the timecode is feedback, not a label. */}
-        {project.video && playing && (
-          <span className="media-cap media-cap-tr">
-            <span className="media-rec" data-on={playing} />
-            {timecode(time)}
-          </span>
-        )}
+        <span className="media-cap media-cap-tl">
+          {index} · {project.title}
+        </span>
+        <span className="media-cap media-cap-tr">
+          {project.video ? (
+            <>
+              <span className="media-rec" data-on={playing} />
+              {playing ? timecode(time) : "Video"}
+            </>
+          ) : (
+            project.tags[0]
+          )}
+        </span>
       </div>
     </div>
   );

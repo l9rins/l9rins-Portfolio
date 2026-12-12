@@ -209,7 +209,7 @@ export function Navbar() {
                     }`}
                   >
                     {link.label}
-                    <span className="font-mono text-[11px] opacity-50" aria-hidden="true">{sectionIndex(link.id as SectionId).n}</span>
+                    <span className="font-mono text-[10px] opacity-50" aria-hidden="true">{sectionIndex(link.id as SectionId).n}</span>
                   </button>
                 </li>
               ))}

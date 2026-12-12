@@ -76,7 +76,7 @@ export function Timeline() {
         <div className="sec-head">
           <SectionIndex id="about" />
           <h2 id="history-title" className="sec-title text-white mb-3">
-            Where I&apos;ve worked
+            Where I&apos;ve <span className="ac">worked</span>
           </h2>
           <p className="text-zinc-400 max-w-xs text-xs leading-relaxed">
             Engineering and creative leadership, most recent first. Open a role for the detail.
@@ -120,7 +120,7 @@ export function Timeline() {
                         Present
                       </span>
                     ) : (
-                      <span className="text-zinc-400">{role.period[1]}</span>
+                      <span className="text-zinc-600">{role.period[1]}</span>
                     )}
                   </span>
                   <span className="ledger-who">
@@ -147,7 +147,7 @@ export function Timeline() {
                     </ul>
                     <ul className="flex flex-wrap gap-1.5" aria-label="Skills">
                       {role.skills.map((s) => (
-                        <li key={s} className="px-2 py-0.5 text-[11px] font-medium text-zinc-400 bg-white/[0.03] border border-white/[0.08] rounded">
+                        <li key={s} className="px-2 py-0.5 text-[10px] font-medium text-zinc-400 bg-white/[0.03] border border-white/[0.08] rounded">
                           {s}
                         </li>
                       ))}

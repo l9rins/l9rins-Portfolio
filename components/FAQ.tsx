@@ -57,7 +57,7 @@ function TechChip({ name, tech }: { name: string; tech: { color: string; url: st
             href={tech.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mx-0.5 inline-flex h-[18px] items-center gap-1.5 rounded-[5px] bg-white/[0.06] border border-white/[0.08] px-1.5 align-middle font-mono text-[11px] font-medium text-zinc-300 no-underline transition-all duration-150 hover:bg-white/[0.12] hover:text-white hover:border-white/[0.15] hover:shadow-[0_0_8px_rgba(255,255,255,0.06)]"
+            className="mx-0.5 inline-flex h-[18px] items-center gap-1.5 rounded-[5px] bg-white/[0.06] border border-white/[0.08] px-1.5 align-middle font-mono text-[10px] font-medium text-zinc-300 no-underline transition-all duration-150 hover:bg-white/[0.12] hover:text-white hover:border-white/[0.15] hover:shadow-[0_0_8px_rgba(255,255,255,0.06)]"
         >
             {tech.icon ? (
                 <img src={tech.icon} alt={`${name} logo`} className="size-[11px] shrink-0 object-contain" />
@@ -93,8 +93,10 @@ function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen
     const buttonId = `faq-question-${index}`;
     return (
         <div
-            className="faq-row rise-in"
-            data-open={isOpen}
+            className={`rise-in border rounded-lg transition-colors duration-[250ms] ${isOpen
+                ? "border-white/15 bg-zinc-900/60"
+                : "border-white/[0.06] bg-zinc-900/20 hover:border-white/[0.12] hover:bg-zinc-900/30"
+                }`}
             style={{ "--i": index } as CSSProperties}
         >
             <h3>
@@ -103,7 +105,7 @@ function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen
                     onClick={onToggle}
                     aria-expanded={isOpen}
                     aria-controls={answerId}
-                    className="w-full flex items-center justify-between py-4 px-1 text-left group rounded-lg"
+                    className="w-full flex items-center justify-between p-4 text-left group rounded-lg"
                 >
                     <span className={`font-medium pr-6 transition-colors duration-150 text-xs md:text-sm ${isOpen ? "text-white" : "text-zinc-300 group-hover:text-white"}`}>
                         {faq.question}
@@ -133,10 +135,10 @@ function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen
                         role="region"
                         aria-labelledby={buttonId}
                         inert={!isOpen}
-                        className="px-1 pb-5 text-zinc-300 text-[13px] md:text-xs leading-relaxed max-w-[62ch]"
+                        className="px-4 pb-4 text-zinc-400 text-[13px] md:text-xs leading-relaxed border-t border-white/[0.06] pt-3 max-w-4xl"
                     >
                         <div className="flex gap-2.5 items-start">
-                            <CornerDownRight className="w-3.5 h-3.5 mt-[3px] shrink-0 text-zinc-400" aria-hidden="true" />
+                            <CornerDownRight className="w-3.5 h-3.5 mt-[3px] shrink-0 text-zinc-500" aria-hidden="true" />
                             <div className="flex-1">{renderWithTechChips(faq.answer)}</div>
                         </div>
                     </div>
@@ -167,7 +169,7 @@ export function FAQ() {
                 <div className="sec-head mb-6">
                     <SectionIndex id="faq" />
                     <h2 id="faq-title" className="sec-title text-white mb-3">
-                        Questions people ask
+                        Questions people <span className="ac">ask</span>
                     </h2>
                     <p className="text-zinc-400 max-w-xs text-xs leading-relaxed">
                         About my work, process and how I build. Not here? Ask me directly.
@@ -212,7 +214,7 @@ export function FAQ() {
                 >
                     <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
                     {searching ? <>Ask Mark &ldquo;{searchQuery.trim().slice(0, 32)}{searchQuery.trim().length > 32 ? "…" : ""}&rdquo;</> : "Ask Mark anything"}
-                    <kbd className="kbd-key hidden md:inline px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[11px] text-zinc-400">/</kbd>
+                    <kbd className="kbd-key hidden md:inline px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[10px] text-zinc-400">/</kbd>
                 </button>
             </div>
 
@@ -222,7 +224,7 @@ export function FAQ() {
                 </p>
 
                 {/* Keyed so the staggered entrance replays when the list changes */}
-                <div key={searching ? `s-${filteredFaqs.length}` : "all"} className="faq-list">
+                <div key={searching ? `s-${filteredFaqs.length}` : "all"} className="space-y-2">
                     {filteredFaqs.map((faq, i) => (
                         <FAQItem
                             key={faq.question}

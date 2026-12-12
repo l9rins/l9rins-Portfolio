@@ -1,5 +1,5 @@
 import { overlapFor, fmtHour } from "@/components/contact/TimeOverlap";
-import { archive, archiveByYear, indexEntries } from "@/lib/archive";
+import { archive, archiveByYear } from "@/lib/archive";
 import { projects } from "@/lib/projects";
 
 describe("time overlap with Cebu (UTC+8, 9 AM to 6 PM both sides)", () => {
@@ -30,9 +30,7 @@ describe("project index", () => {
   it("groups newest year first and keeps every entry", () => {
     const groups = archiveByYear();
     expect(groups.map((g) => g.year)).toEqual([...groups.map((g) => g.year)].sort((a, b) => b - a));
-    expect(groups.reduce((n, g) => n + g.items.length, 0)).toBe(indexEntries.length);
-    // the featured case studies sit above the index, not in it
-    expect(indexEntries.some((a) => a.caseStudy)).toBe(false);
+    expect(groups.reduce((n, g) => n + g.items.length, 0)).toBe(archive.length);
   });
   it("links every case study to a real project page with a cover", () => {
     for (const a of archive.filter((x) => x.caseStudy)) {

@@ -158,7 +158,7 @@
 }
 .feed-hud .media-cap {
   top: 13px;
-  font-size: 11px;
+  font-size: 9px;
   padding: 3px 5px;
 }
 .feed-hud .media-cap-tl {
@@ -167,6 +167,30 @@
 .feed-hud .media-cap-tr {
   right: 26px;
 }
+/* Portrait: captions run up the side gutters, clear of the photo. */
+.feed-hud-v .media-cap {
+  top: 50%;
+  writing-mode: vertical-rl;
+  background: none;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.42);
+  letter-spacing: 0.18em;
+}
+.feed-hud-v .media-cap-tl {
+  left: 14px;
+  translate: 0 -50%;
+  rotate: 180deg;
+}
+.feed-hud-v .media-cap-tr {
+  right: 14px;
+  translate: 0 -50%;
+}
+@media (hover: none) {
+  .feed-hint {
+    display: none !important;
+  }
+}
+
 /* Map seams: the tiles are colour-inverted, so the black box behind them
    showed through sub-pixel gaps as bright hairlines. White inverts to black,
    and each tile overlaps its neighbour by a pixel. */
@@ -218,50 +242,48 @@
   }
 }
 
-/* ── Stack line ──────────────────────────────────────────────
-   Unboxed: one quiet row of names between dotted rules. */
-.stackline {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
-  padding: 14px 24px;
-  border-block: 1px dashed rgba(255, 255, 255, 0.08);
+/* ── Tech stack strip ────────────────────────────────────────── */
+/* Dotted (dither-step) divider after the label, like the stats cells. */
+.tech-strip-label {
+  position: relative;
 }
-.stackline-label {
-  flex: none;
-  font-size: 12px;
-  color: #a1a1aa;
+.tech-strip-label::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 0 1px, transparent 1px 3px);
 }
-.stackline-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  font-size: 12px;
-  color: #d4d4d8;
+.tech-strip-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #fff;
+  opacity: 0.7;
 }
-.stackline-list li {
-  transition: color var(--duration-fast) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .stackline-list li:hover {
-    color: var(--brand);
+/* While the marquee runs, the square pulses on its beat; it holds still when
+   the strip is paused (hover/focus) or motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .tech-strip-dot {
+    animation: stack-blink 2.4s steps(2, jump-none) infinite;
+  }
+  .tech-strip:hover .tech-strip-dot,
+  .tech-strip:focus-within .tech-strip-dot {
+    animation-play-state: paused;
+    opacity: 1;
   }
 }
-/* Wide screens: two even rows of eight, aligned in columns, instead of
-   a ragged wrap with a two-word orphan line. */
-@media (min-width: 900px) {
-  .stackline-list {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(8, auto);
-    justify-content: space-between;
-    gap: 6px 16px;
+@keyframes stack-blink {
+  to {
+    opacity: 0.25;
   }
 }
-@media (max-width: 640px) {
-  .stackline {
-    flex-direction: column;
-    gap: 6px;
-    padding-inline: 4px;
-  }
+
+/* The map renders at an effective zoom of 1 inside the 80% page: tiles land
+   on whole screen pixels (no resampled seams) and dragging tracks the
+   pointer 1:1 (pigeon-maps reads raw pointer deltas). */
+.map-unzoom {
+  zoom: calc(1 / var(--z));
 }
