@@ -102,7 +102,7 @@ const ENTRIES: Entry[] = [
   {
     id: "experience",
     keys: ["experience", "~background", "career", "~history", "~previous", "~worked", "~companies", "~years"],
-    text: "4+ years. Most recently Full Stack Web Developer at Graham & Doddsville (a value-investing education platform, MVP shipped two weeks early). Before that, Head of Creative Services at Wildcats Esports League, and five years managing social media for US brands.",
+    text: "Right now, two freelance engagements: an offline, privacy-first records system for a dental clinic (in pilot with real patients), and four organizations for one Brisbane client, including the Graham and Doddsville investing-education platform (MVP shipped two weeks early, 98/100 Lighthouse). Before that, Head of Creative Services at Wildcats Esports League, and five years managing social media for US brands.",
   },
   {
     id: "location",

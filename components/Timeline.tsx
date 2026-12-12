@@ -19,20 +19,34 @@ interface Role {
 const roles: Role[] = [
   {
     id: 1,
-    title: "Full Stack Web Developer",
-    company: "Graham & Doddsville",
-    period: ["Aug 2025", "Jul 2026"],
-    result: "MVP shipped two weeks early",
-    description: "Architected a custom value investing education platform from the ground up.",
+    title: "Freelance Developer",
+    company: "Dr. Mae Abella Dental Clinic",
+    period: ["Nov 2026", "Present"],
+    result: "In pilot with real patients",
+    description: "Moving a dental clinic off paper with an offline, local-only records system.",
     achievements: [
-      "Owned the complete frontend to backend development lifecycle.",
-      "Accelerated the project timeline by delivering the MVP two weeks ahead of schedule.",
-      "Designed and deployed a scalable architecture tailored to the client's needs.",
+      "Built an offline, local-only records system in TypeScript, now in pilot use with real patients.",
+      "Covers records, appointments, treatment notes, X-ray uploads and billing for the dentist and two staff.",
+      "Built for the Data Privacy Act of 2012 (RA 10173): local-only data, Argon2id-hashed PIN access, audit logging and input validation.",
     ],
-    skills: ["React", "Node.js", "Full Stack", "Web Architecture"],
+    skills: ["TypeScript", "Offline-first", "Argon2id", "RA 10173"],
   },
   {
     id: 2,
+    title: "Freelance Full-Stack Engineer",
+    company: "One Brisbane client, four organizations · Remote",
+    period: ["Aug 2025", "Present"],
+    result: "Client doubled the fee",
+    description: "Building and securing the web presence of four organizations for one client in Brisbane, Australia.",
+    achievements: [
+      "Graham and Doddsville: replaced an outdated site-builder site with a custom investing-education platform (Node.js/Express, AWS EC2/S3) with a classics library, news feed, search and PWA; MVP shipped two weeks early, 98/100 Lighthouse.",
+      "Hardened the AWS hosting and Express server (least-privilege IAM, S3 Block Public Access, secrets out of code, Helmet CSP and HSTS); a pre-launch review found and rotated a hard-coded API key.",
+      "Built and launched World Economic Chamber (40+ pages, personnel directory, 68 documents), Rothman Ashbury and the International Society of Equity Analysts; the client doubled the agreed fee and added three organizations.",
+    ],
+    skills: ["Node.js", "Express", "AWS EC2/S3", "IAM", "Helmet", "DNS"],
+  },
+  {
+    id: 3,
     title: "Head of Creative Services",
     company: "Wildcats Esports League",
     period: ["May 2025", "Feb 2026"],
@@ -44,20 +58,6 @@ const roles: Role[] = [
       "Spearheaded the successful organization of a tri-school Esports League.",
     ],
     skills: ["Creative Direction", "Team Leadership", "Adobe Creative Suite", "Figma"],
-  },
-  {
-    id: 3,
-    title: "Social Media Manager & Strategist",
-    company: "Freelance",
-    period: ["Jul 2020", "Feb 2025"],
-    result: "830K views in 28 days",
-    description: "Managed and scaled digital presence for multiple brands targeting the United States market.",
-    achievements: [
-      "Achieved over 830,000 views in a single 28-day period by scaling two Facebook pages.",
-      "Drove a massive 1,000% increase in organic reach through strategic content deployment.",
-      "Generated over 53,000 engagements and managed 613+ direct messaging conversations.",
-    ],
-    skills: ["Digital Strategy", "Meta Business Suite", "Growth Marketing", "Community Building"],
   },
 ];
 
@@ -79,7 +79,7 @@ export function Timeline() {
             Where I&apos;ve <span className="ac">worked</span>
           </h2>
           <p className="text-zinc-400 max-w-xs text-xs leading-relaxed">
-            Engineering, creative leadership and growth, most recent first. Open a role for the detail.
+            Engineering and creative leadership, most recent first. Open a role for the detail.
           </p>
         </div>
         <a
@@ -114,7 +114,14 @@ export function Timeline() {
                 >
                   <span className="ledger-when font-mono">
                     <span>{role.period[0]}</span>
-                    <span className="text-zinc-600">{role.period[1]}</span>
+                    {role.period[1] === "Present" ? (
+                      <span className="inline-flex items-center gap-1.5 text-zinc-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                        Present
+                      </span>
+                    ) : (
+                      <span className="text-zinc-600">{role.period[1]}</span>
+                    )}
                   </span>
                   <span className="ledger-who">
                     <span className="block text-sm md:text-base font-semibold text-white tracking-tight">{role.title}</span>
