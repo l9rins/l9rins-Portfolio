@@ -1,7 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, animate } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 interface StatsCounterProps {
     value: number;
@@ -9,115 +8,89 @@ interface StatsCounterProps {
     prefix?: string;
     label: string;
     icon?: ReactNode;
+    /** Count-up length in seconds. */
     duration?: number;
+    /** Delay before counting, in seconds. */
     delay?: number;
     className?: string;
 }
 
-export function StatsCounter({
-    value,
-    suffix = "",
-    prefix = "",
-    label,
-    icon,
-    duration = 2,
-    delay = 0,
-    className = "",
-}: StatsCounterProps) {
-    const [isInView, setIsInView] = useState(false);
-    const [shimmer, setShimmer] = useState(false);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
+
+/**
+ * Counts up once when it scrolls into view. The digits are written straight
+ * to the DOM each frame (no React renders), and an invisible copy of the
+ * final value reserves the width so nothing around it shifts.
+ */
+export function StatsCounter({ value, suffix = "", prefix = "", label, icon, duration = 1.2, delay = 0, className = "" }: StatsCounterProps) {
     const ref = useRef<HTMLDivElement>(null);
-    const count = useMotionValue(0);
-    const [displayValue, setDisplayValue] = useState("0");
+    const numRef = useRef<HTMLSpanElement>(null);
+
+    const format = (n: number) =>
+        value >= 1000000 ? `${(n / 1000000).toFixed(1)}M`
+        : value >= 1000 ? `${Math.round(n / 1000)}K`
+        : value < 1 ? n.toFixed(1)
+        : Math.round(n).toString();
+    const finalText = format(value);
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
+        const el = ref.current;
+        const num = numRef.current;
+        if (!el || !num) return;
+        let frame = 0;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+
+        const run = () => {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                num.textContent = finalText;
+                return;
+            }
+            timer = setTimeout(() => {
+                const start = performance.now();
+                const tick = (now: number) => {
+                    const t = Math.min(1, (now - start) / (duration * 1000));
+                    num.textContent = format(value * easeOut(t));
+                    if (t < 1) frame = requestAnimationFrame(tick);
+                    else el.dataset.done = "true"; // triggers the one-shot shimmer
+                };
+                frame = requestAnimationFrame(tick);
+            }, delay * 1000);
+        };
+
+        const io = new IntersectionObserver(
             ([entry]) => {
-                if (entry.isIntersecting && !isInView) {
-                    setIsInView(true);
+                if (entry.isIntersecting) {
+                    io.disconnect();
+                    run();
                 }
             },
             { threshold: 0.3 }
         );
-
-        if (ref.current) {
-            observer.observe(ref.current);
-        }
-
-        return () => observer.disconnect();
-    }, [isInView]);
-
-    useEffect(() => {
-        if (isInView) {
-            const timeout = setTimeout(() => {
-                const controls = animate(count, value, {
-                    duration,
-                    ease: [0.16, 1, 0.3, 1],
-                    onUpdate: (latest) => {
-                        if (value >= 1000000) {
-                            setDisplayValue(`${(latest / 1000000).toFixed(1)}M`);
-                        } else if (value >= 1000) {
-                            setDisplayValue(`${Math.round(latest / 1000)}K`);
-                        } else if (value < 1) {
-                            setDisplayValue(latest.toFixed(1));
-                        } else {
-                            setDisplayValue(Math.round(latest).toString());
-                        }
-                    },
-                    onComplete: () => setShimmer(true),
-                });
-                return () => controls.stop();
-            }, delay * 1000);
-            return () => clearTimeout(timeout);
-        }
-    }, [isInView, value, duration, delay, count]);
+        io.observe(el);
+        return () => {
+            io.disconnect();
+            if (timer) clearTimeout(timer);
+            cancelAnimationFrame(frame);
+        };
+        // format/finalText derive from value, which is already a dependency
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [value, duration, delay]);
 
     return (
-        <motion.div
-            ref={ref}
-            className={`text-center group cursor-default ${className}`}
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
-            {/* Icon */}
-            {icon && (
-                <div className="flex justify-center mb-2 text-zinc-500 group-hover:text-[--accent] transition-colors duration-200">
-                    {icon}
+        <div ref={ref} className={`stat ${className}`}>
+            <div className="relative inline-block overflow-hidden">
+                <div className="grid text-3xl md:text-4xl lg:text-[44px] font-bold text-white tracking-tight tabular-nums leading-none" aria-hidden="true">
+                    <span className="invisible col-start-1 row-start-1">{prefix}{finalText}{suffix}</span>
+                    <span className="col-start-1 row-start-1">{prefix}<span ref={numRef}>0</span>{suffix}</span>
                 </div>
-            )}
-
-            {/* Value with shimmer */}
-            <div className="relative inline-block">
-                <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight transition-colors duration-200 group-hover:text-[--accent]">
-                    {prefix}{displayValue}{suffix}
-                </div>
-
-                {/* Shimmer sweep after count-up */}
-                {shimmer && (
-                    <motion.div
-                        className="absolute inset-0 pointer-events-none overflow-hidden"
-                        initial={{ opacity: 1 }}
-                        animate={{ opacity: 0 }}
-                        transition={{ delay: 0.1, duration: 0.3 }}
-                    >
-                        <motion.div
-                            className="absolute inset-0 -skew-x-12"
-                            initial={{ x: "-100%" }}
-                            animate={{ x: "200%" }}
-                            transition={{ duration: 0.8, ease: "easeInOut" }}
-                            style={{
-                                background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)",
-                            }}
-                        />
-                    </motion.div>
-                )}
+                <span className="sr-only">{prefix}{finalText}{suffix}</span>
+                <span className="stat-shimmer" aria-hidden="true" />
             </div>
-
-            {/* Label */}
-            <div className="text-[10px] md:text-xs text-zinc-500 uppercase tracking-[0.2em] mt-2 font-medium transition-colors duration-200 group-hover:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-[11px] md:text-xs text-zinc-400 mt-3 font-medium">
+                {icon && <span className="text-zinc-500 shrink-0" aria-hidden="true">{icon}</span>}
                 {label}
             </div>
-        </motion.div>
+        </div>
     );
 }
 
@@ -129,43 +102,28 @@ interface StatItem {
     icon?: ReactNode;
 }
 
-interface StatsBarProps {
-    stats: StatItem[];
-    className?: string;
-}
-
-export function StatsBar({ stats, className = "" }: StatsBarProps) {
+/**
+ * Four instruments on the hero grid: left-aligned readouts, an index in the
+ * corner, and dotted (dither-step) dividers between cells rather than
+ * centred numbers floating in a wide band.
+ */
+export function StatsBar({ stats, className = "" }: { stats: StatItem[]; className?: string }) {
     return (
-        <div
-            className={`flex flex-wrap items-center justify-center gap-8 md:gap-16 py-8 px-6 ${className}`}
-        >
+        <div className={`stats-grid grid grid-cols-2 md:grid-cols-4 ${className}`}>
             {stats.map((stat, i) => (
-                <motion.div
-                    key={i}
-                    className="relative group/stat"
-                    initial={{ opacity: 0, filter: "blur(10px)", y: 10 }}
-                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                    transition={{
-                        delay: 1.8 + i * 0.12,
-                        duration: 0.6,
-                        ease: [0.22, 1, 0.36, 1],
-                    }}
-                >
+                <div key={i} className="stats-cell tile-in relative px-5 md:px-6 py-6 md:py-7" style={{ "--i": i + 5 } as CSSProperties}>
+                    <span className="absolute top-3 right-3 font-mono text-[9px] text-zinc-600 tabular-nums" aria-hidden="true">
+                        {String(i + 1).padStart(2, "0")}
+                    </span>
                     <StatsCounter
                         value={stat.value}
                         suffix={stat.suffix}
                         prefix={stat.prefix}
                         label={stat.label}
                         icon={stat.icon}
-                        delay={i * 0.1 + 1}
+                        delay={0.4 + i * 0.04}
                     />
-                    {/* Divider line between stats */}
-                    {i < stats.length - 1 && (
-                        <div className="hidden md:block absolute right-[-2rem] top-1/2 -translate-y-1/2 w-px h-12 overflow-hidden">
-                            <div className="w-full h-full bg-gradient-to-b from-transparent via-white/10 to-transparent group-hover/stat:via-white/25 transition-all duration-300" />
-                        </div>
-                    )}
-                </motion.div>
+                </div>
             ))}
         </div>
     );

@@ -1,0 +1,211 @@
+/* ───────────────────────────────────────────────────────────────
+   Dither: the site's one texture, used as motion. Every effect here
+   steps through the same 8x8 Bayer levels (app/dither-tiles.css, 3px
+   cells, the grid of the signal field), so images, the
+   page-change sweep and the footer horizon all "resolve" the same way:
+   pixels arriving in ordered-dither order rather than a fade.
+   Generated assets: scripts/dither-assets.py.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Keyframes (discrete mask steps). */
+@keyframes dz-resolve {
+  0.0% { -webkit-mask-image: var(--dz-0); mask-image: var(--dz-0); }
+  6.25% { -webkit-mask-image: var(--dz-1); mask-image: var(--dz-1); }
+  12.5% { -webkit-mask-image: var(--dz-2); mask-image: var(--dz-2); }
+  18.75% { -webkit-mask-image: var(--dz-3); mask-image: var(--dz-3); }
+  25.0% { -webkit-mask-image: var(--dz-4); mask-image: var(--dz-4); }
+  31.25% { -webkit-mask-image: var(--dz-5); mask-image: var(--dz-5); }
+  37.5% { -webkit-mask-image: var(--dz-6); mask-image: var(--dz-6); }
+  43.75% { -webkit-mask-image: var(--dz-7); mask-image: var(--dz-7); }
+  50.0% { -webkit-mask-image: var(--dz-8); mask-image: var(--dz-8); }
+  56.25% { -webkit-mask-image: var(--dz-9); mask-image: var(--dz-9); }
+  62.5% { -webkit-mask-image: var(--dz-10); mask-image: var(--dz-10); }
+  68.75% { -webkit-mask-image: var(--dz-11); mask-image: var(--dz-11); }
+  75.0% { -webkit-mask-image: var(--dz-12); mask-image: var(--dz-12); }
+  81.25% { -webkit-mask-image: var(--dz-13); mask-image: var(--dz-13); }
+  87.5% { -webkit-mask-image: var(--dz-14); mask-image: var(--dz-14); }
+  93.75% { -webkit-mask-image: var(--dz-15); mask-image: var(--dz-15); }
+  100% { -webkit-mask-image: none; mask-image: none; }
+}
+@keyframes dz-acquire {
+  0.0% { -webkit-mask-image: var(--dz-1); mask-image: var(--dz-1); }
+  6.667% { -webkit-mask-image: var(--dz-2); mask-image: var(--dz-2); }
+  13.333% { -webkit-mask-image: var(--dz-3); mask-image: var(--dz-3); }
+  20.0% { -webkit-mask-image: var(--dz-4); mask-image: var(--dz-4); }
+  26.667% { -webkit-mask-image: var(--dz-5); mask-image: var(--dz-5); }
+  33.333% { -webkit-mask-image: var(--dz-6); mask-image: var(--dz-6); }
+  40.0% { -webkit-mask-image: var(--dz-7); mask-image: var(--dz-7); }
+  46.667% { -webkit-mask-image: var(--dz-8); mask-image: var(--dz-8); }
+  53.333% { -webkit-mask-image: var(--dz-9); mask-image: var(--dz-9); }
+  60.0% { -webkit-mask-image: var(--dz-10); mask-image: var(--dz-10); }
+  66.667% { -webkit-mask-image: var(--dz-11); mask-image: var(--dz-11); }
+  73.333% { -webkit-mask-image: var(--dz-12); mask-image: var(--dz-12); }
+  80.0% { -webkit-mask-image: var(--dz-13); mask-image: var(--dz-13); }
+  86.667% { -webkit-mask-image: var(--dz-14); mask-image: var(--dz-14); }
+  93.333% { -webkit-mask-image: var(--dz-15); mask-image: var(--dz-15); }
+  100% { -webkit-mask-image: none; mask-image: none; }
+}
+@keyframes dz-dissolve {
+  0.0% { -webkit-mask-image: var(--dz-16); mask-image: var(--dz-16); }
+  6.25% { -webkit-mask-image: var(--dz-15); mask-image: var(--dz-15); }
+  12.5% { -webkit-mask-image: var(--dz-14); mask-image: var(--dz-14); }
+  18.75% { -webkit-mask-image: var(--dz-13); mask-image: var(--dz-13); }
+  25.0% { -webkit-mask-image: var(--dz-12); mask-image: var(--dz-12); }
+  31.25% { -webkit-mask-image: var(--dz-11); mask-image: var(--dz-11); }
+  37.5% { -webkit-mask-image: var(--dz-10); mask-image: var(--dz-10); }
+  43.75% { -webkit-mask-image: var(--dz-9); mask-image: var(--dz-9); }
+  50.0% { -webkit-mask-image: var(--dz-8); mask-image: var(--dz-8); }
+  56.25% { -webkit-mask-image: var(--dz-7); mask-image: var(--dz-7); }
+  62.5% { -webkit-mask-image: var(--dz-6); mask-image: var(--dz-6); }
+  68.75% { -webkit-mask-image: var(--dz-5); mask-image: var(--dz-5); }
+  75.0% { -webkit-mask-image: var(--dz-4); mask-image: var(--dz-4); }
+  81.25% { -webkit-mask-image: var(--dz-3); mask-image: var(--dz-3); }
+  87.5% { -webkit-mask-image: var(--dz-2); mask-image: var(--dz-2); }
+  93.75% { -webkit-mask-image: var(--dz-1); mask-image: var(--dz-1); }
+  100.0% { -webkit-mask-image: var(--dz-0); mask-image: var(--dz-0); }
+}
+@keyframes dz-fill {
+  0% { background-image: var(--dz-1); }
+  25% { background-image: var(--dz-2); }
+  50% { background-image: var(--dz-3); }
+  75% { background-image: var(--dz-4); }
+  100% { background-image: var(--dz-5); }
+}
+
+.dz-mask {
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+
+/* ── Page-change sweep: a dithered scan band runs down the screen
+   between routes (only for real navigations, which carry a type). ── */
+.vt-veil {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -170px;
+  height: 159px;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  background: url("/textures/veil.png") 0 0 / 24px 159px repeat-x;
+  image-rendering: pixelated;
+}
+:root:active-view-transition-type(nav-forward, nav-back, nav-next, nav-prev) .vt-veil {
+  opacity: 0.5;
+  view-transition-name: veil;
+}
+::view-transition-group(veil) {
+  z-index: 90;
+  animation: veil-sweep 720ms var(--ease-in-out) both;
+}
+::view-transition-old(veil) {
+  display: none;
+}
+::view-transition-new(veil) {
+  animation: none;
+  mix-blend-mode: screen;
+}
+@keyframes veil-sweep {
+  from {
+    transform: translate(0, -170px);
+  }
+  to {
+    transform: translate(0, calc(100vh / var(--z) + 20px));
+  }
+}
+
+/* ── Case-study hero: the image resolves as you arrive. While the
+   shared frame is morphing, this reads as a dithered cross-fade from
+   the card's picture to the hero's. ── */
+.media-develop {
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  animation: dz-acquire 640ms linear 60ms both;
+}
+
+/* ── Footer horizon: a dithered cloud bank behind the closing line ── */
+.horizon {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 230px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 55%);
+  mask-image: linear-gradient(to bottom, transparent, #000 55%);
+}
+.horizon-img {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 0;
+  height: 330px;
+  background: url("/textures/horizon.png") 50% 100% / 1920px 330px repeat-x;
+  image-rendering: pixelated;
+  opacity: 0.13;
+}
+
+/* ── Secondary buttons: a dither fill steps in on hover ──────────── */
+/* Components layer: a positioning utility on the same element (the fixed
+   command-menu button) must win over this "relative". */
+@layer components {
+  .dz-hover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+}
+.dz-hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--dz-3);
+  background-size: 24px 24px;
+  image-rendering: pixelated;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dz-hover:hover::before {
+    opacity: 0.12;
+    animation: dz-fill 260ms steps(1, end) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-develop {
+    animation: none;
+  }
+  .vt-veil {
+    display: none;
+  }
+  .dz-hover:hover::before {
+    animation: none;
+  }
+}
+
+/* ── Hero signal field, live (components/hero/HeroField.tsx) ─────────
+   The canvas is one pixel per 3px cell. Once it is drawing it carries its
+   own per-pixel alpha, so the static PNG and the layer opacity step aside. */
+.hero-field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1200px;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+.hero-field[data-live="true"] {
+  opacity: 1;
+}
+.signal-field:has(.hero-field[data-live="true"]) {
+  background: none;
+  opacity: 1;
+}

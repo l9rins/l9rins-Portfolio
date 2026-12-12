@@ -1,0 +1,624 @@
+/* ───────────────────────────────────────────────────────────────
+   Motion system: the one place durations, easings and distances live.
+   Scale follows the transitions-dev / transitions-polish tokens.
+   lib/motion.ts mirrors these values for framer-motion.
+   Rules: transform + opacity only; opens slower than closes;
+   hover-in quick, hover-out never delayed; no perpetual decoration.
+   ─────────────────────────────────────────────────────────────── */
+:root {
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --distance-micro: 4px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+
+  --scale-press: 0.97;
+  --scale-large: 0.96;
+
+  --blur-small: 2px;
+  --blur-medium: 3px;
+
+  --focus-ring: 0 0 0 2px #000, 0 0 0 4px rgba(255, 255, 255, 0.9);
+}
+
+/* Keyboard focus: one ring everywhere, only for keyboard users.
+   Text fields are left out: they always match :focus-visible, and each one
+   already shows focus with its own border. */
+:where(a, button, select, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+:where(input, textarea):focus-visible {
+  outline: none;
+}
+
+/* Tactile press for any button-like control. */
+.press {
+  transition: transform var(--duration-quick) var(--ease-smooth-out);
+}
+.press:active {
+  transform: scale(var(--scale-press));
+  transition-duration: var(--duration-micro);
+}
+
+/* Animated underline: grows from the left on hover/focus, retracts to the right. */
+.u-link {
+  position: relative;
+  text-decoration: none;
+}
+.u-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.u-link:hover::after,
+.u-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Arrow nudge inside links/buttons. */
+.nudge > .nudge-icon {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.nudge:hover > .nudge-icon,
+.nudge:focus-visible > .nudge-icon {
+  transform: translateX(3px);
+}
+.nudge-diag:hover > .nudge-icon,
+.nudge-diag:focus-visible > .nudge-icon {
+  transform: translate(2px, 2px);
+}
+
+/* Reveal-on-scroll (components/ui/Reveal.tsx toggles data-shown). */
+/* Hidden only when JS is running, so content never disappears without it. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(var(--distance-medium));
+  transition:
+    opacity var(--duration-very-slow) var(--ease-smooth-out),
+    transform var(--duration-very-slow) var(--ease-smooth-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js .reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Headline word reveal: pure CSS so it runs before hydration. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-medium));
+    transform: translateY(var(--distance-base));
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+.word-in {
+  display: inline-block;
+  animation: word-in var(--duration-very-slow) var(--ease-smooth-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+}
+
+/* Icon swap (transitions-dev 09): two icons share a slot. */
+/* In the components layer so utilities on the same element win (the FAQ
+   search icon positions itself with absolute/top/left utilities). */
+@layer components {
+  .icon-swap {
+    position: relative;
+    display: inline-grid;
+  }
+}
+.icon-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--duration-fast) var(--ease-in-out),
+    transform var(--duration-fast) var(--ease-in-out),
+    filter var(--duration-fast) var(--ease-in-out);
+}
+.icon-swap > [data-state="out"] {
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(var(--blur-small));
+}
+
+/* Cursor-aware glare for cards: JS writes --mx/--my, CSS paints. */
+.glare {
+  position: relative;
+  isolation: isolate;
+}
+.glare::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.07), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glare:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Lift: a hover-in that is quick, and a return that is not delayed. */
+.lift {
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal,
+  .js .reveal[data-shown="true"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .word-in {
+    animation: none;
+  }
+  .press:active,
+  .lift:hover,
+  .nudge:hover > .nudge-icon {
+    transform: none;
+  }
+}
+
+/* Staggered list entry (command menu results). Delay = --i x 30ms, capped by callers. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-micro));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in var(--duration-fast) var(--ease-smooth-out) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 30ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+}
+
+/* ── GitHub contribution graph ─────────────────────────────── */
+/* Cells size themselves to the card (container query units), so the year
+   fits without a scrollbar wherever there's room; below ~11px cells the grid
+   scrolls sideways instead (phones), with a thin, quiet scrollbar. */
+.gh-scroll {
+  container-type: inline-size;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.gh-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.gh-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.gh-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
+.gh {
+  --gap: 3px;
+  /* (width - weekday column - one gap per week - 1px rounding slack) / weeks */
+  --cell: clamp(11px, calc((100cqw - 29px - var(--weeks, 53) * var(--gap)) / var(--weeks, 53)), 16px);
+}
+.gh-months,
+.gh-grid {
+  display: grid;
+  grid-template-columns: 28px repeat(var(--weeks, 53), var(--cell));
+  gap: var(--gap);
+}
+.gh-grid {
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-flow: row;
+}
+.gh-months {
+  height: 16px;
+  font-size: 10px;
+  color: #71717a;
+}
+.gh-months > span {
+  white-space: nowrap;
+}
+.gh-wd {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  font-size: 10px;
+  line-height: var(--cell);
+  color: #71717a;
+  background: #09090b;
+  box-shadow: 4px 0 6px #09090b;
+}
+.gh-cell,
+.gh-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.gh-swatch {
+  --cell: 11px;
+  display: inline-block;
+}
+.gh-cell[data-level="1"], .gh-swatch[data-level="1"] { background: rgba(255, 255, 255, 0.22); }
+.gh-cell[data-level="2"], .gh-swatch[data-level="2"] { background: rgba(255, 255, 255, 0.42); }
+.gh-cell[data-level="3"], .gh-swatch[data-level="3"] { background: rgba(255, 255, 255, 0.66); }
+.gh-cell[data-level="4"], .gh-swatch[data-level="4"] { background: rgba(255, 255, 255, 0.92); }
+.gh-cell {
+  cursor: default;
+  outline: none;
+  transition: transform var(--duration-quick) var(--ease-smooth-out);
+}
+.gh-cell:hover {
+  transform: scale(1.18);
+  z-index: 2;
+}
+.gh-cell:focus-visible {
+  z-index: 3;
+  box-shadow: var(--focus-ring);
+}
+/* Count inside the cell: only where cells are big enough to read it. */
+.gh-n {
+  display: none;
+  font: 600 8px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+/* Counts appear once cells reach ~13px: 29 + 53 × (13 + 3) ≈ 880px. */
+@container (min-width: 880px) {
+  .gh-n {
+    display: block;
+  }
+}
+.gh-cell[data-level="3"] .gh-n,
+.gh-cell[data-level="4"] .gh-n {
+  color: #000;
+}
+.gh-sticker {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  fill: #6ee7b7;
+  stroke: #000;
+  stroke-width: 1.2px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+/* Tooltip: one element, moved by transform. Delayed in, instant out. */
+.gh-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  min-width: 160px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0a;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--tx, 0), calc(var(--ty, 0px) + 4px), 0) scale(0.98);
+  transition:
+    opacity var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+.gh-tip[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(var(--tx, 0), var(--ty, 0), 0);
+}
+/* Entrance: columns sweep in left to right once, when the section is revealed. */
+@keyframes gh-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Fallback only: where scroll-driven animations exist, scroll.css scrubs
+   the same sweep with the scrollbar instead. */
+@supports not (animation-timeline: view()) {
+  .js .reveal:not([data-shown="true"]) .gh-cell {
+    opacity: 0;
+  }
+  .js .reveal[data-shown="true"] .gh-cell {
+    /* backwards, not both: once finished, hover transforms work again */
+    animation: gh-in var(--duration-fast) var(--ease-smooth-out) backwards;
+    animation-delay: calc(var(--c, 0) * 7ms);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-cell,
+  .gh-tip {
+    transition: none;
+  }
+  .gh-cell:hover {
+    transform: none;
+  }
+  .js .reveal .gh-cell,
+  .js .reveal[data-shown="true"] .gh-cell {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* "Thinking" label: a highlight band sweeps across while something is loading. */
+@keyframes shimmer-sweep {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.shimmer-text {
+  color: transparent;
+  background: linear-gradient(90deg, #71717a 35%, #fff 50%, #71717a 65%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer-sweep 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-text {
+    color: #e4e4e7;
+    background: none;
+    animation: none;
+  }
+}
+
+/* Map "arrival": the frame settles from a zoomed-out scale once. */
+@keyframes map-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.map-arrive {
+  animation: map-arrive 900ms var(--ease-smooth-out) 200ms backwards;
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-arrive {
+    animation: none;
+  }
+}
+
+/* Marquee: two identical copies slide by half their width, forever, on the
+   compositor. Pauses on hover/focus; reduced motion turns it off. */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee {
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+.marquee:hover,
+.marquee:focus-within {
+  animation-play-state: paused;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
+/* Hero tiles: one CSS stagger at first paint (no JS gate, so LCP isn't held
+   back by hydration). */
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-base));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tile-in {
+  animation: tile-in var(--duration-very-slow) var(--ease-smooth-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms + 50ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+  .marquee-scroll {
+    overflow-x: auto;
+  }
+  .tile-in {
+    animation: none;
+  }
+}
+
+/* The bio card holds the LCP text: it moves into place but never fades, so
+   it's painted (and counted) at first paint. */
+@keyframes tile-rise {
+  from {
+    transform: translateY(var(--distance-base));
+  }
+  to {
+    transform: none;
+  }
+}
+.tile-rise {
+  animation: tile-rise var(--duration-very-slow) var(--ease-smooth-out) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-rise {
+    animation: none;
+  }
+}
+
+/* Timeline centre line: fills with scroll where scroll-driven animations
+   exist (progressive enhancement; transform only). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tl-progress {
+      transform: scaleY(0);
+      animation: tl-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 20% exit 40%;
+    }
+  }
+}
+@keyframes tl-fill {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Sliding pill (lib/useSlidingPill.ts). */
+.pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    width var(--duration-fast) var(--ease-smooth-out),
+    opacity var(--duration-quick) var(--ease-out);
+}
+
+/* One-shot pop for small badges (FAQ counts). */
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: none;
+  }
+}
+.pop {
+  animation: pop 300ms var(--ease-bounce) both;
+}
+
+/* Fade-in for things that appear on page load (nav, floating trigger). */
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.enter-down {
+  animation: fade-down 400ms var(--ease-smooth-out) backwards;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.enter-up {
+  animation: fade-up 400ms var(--ease-smooth-out) 600ms backwards;
+}
+
+/* Surfaces that stay mounted and toggle data-open (mobile menu). */
+.pop-surface {
+  transform-origin: top right;
+  transition:
+    opacity var(--duration-quick) var(--ease-smooth-out),
+    transform var(--duration-quick) var(--ease-smooth-out),
+    visibility 0s linear var(--duration-quick);
+  opacity: 0;
+  transform: scale(0.96) translateY(-4px);
+  visibility: hidden;
+}
+.pop-surface[data-open="true"] {
+  transition-duration: var(--duration-fast), var(--duration-fast), 0s;
+  transition-delay: 0s;
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pop-surface,
+  .pop-surface[data-open="true"] {
+    transition: none;
+  }
+  .pop,
+  .enter-down,
+  .enter-up {
+    animation: none;
+  }
+}
+
+/* Stat count-up finish: one highlight sweep across the number. */
+.stat-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: translateX(-100%) skewX(-12deg);
+  opacity: 0;
+}
+@keyframes stat-sweep {
+  0% {
+    opacity: 1;
+    transform: translateX(-100%) skewX(-12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(200%) skewX(-12deg);
+  }
+}
+.stat[data-done="true"] .stat-shimmer {
+  animation: stat-sweep 800ms var(--ease-in-out) 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat[data-done="true"] .stat-shimmer {
+    animation: none;
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
-import { ChevronDown, Search, HelpCircle, CornerDownRight, X, ThumbsUp, ThumbsDown } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { useSlidingPill } from "@/lib/useSlidingPill";
+import { ChevronDown, Search, CornerDownRight, X } from "lucide-react";
+import { SectionIndex } from "@/components/ui/SectionIndex";
 
 const faqs = [
     {
@@ -43,7 +44,7 @@ const faqs = [
     {
         category: "Technical",
         question: "What's your approach to state management?",
-        answer: "I keep it simple — React's built-in hooks for local state, URL query state for filterable views, and Zustand or context for shared global state. I avoid over-engineering state."
+        answer: "I keep it simple — React's built-in hooks for local state, URL query state for filterable views, and React context for shared global state. I avoid over-engineering state."
     },
     {
         category: "Technical",
@@ -72,7 +73,6 @@ const TECH_SOURCES: Record<string, { color: string; url: string; icon?: string }
     "Jest": { color: "#C21325", url: "https://jestjs.io", icon: "data:image/svg+xml,%3Csvg fill='%23C21325' role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3EJest%3C/title%3E%3Cpath d='M22.251 11.82a3.117 3.117 0 0 0-2.328-3.01L22.911 0H8.104L11.1 8.838a3.116 3.116 0 0 0-2.244 2.988c0 1.043.52 1.967 1.313 2.536a8.279 8.279 0 0 1-1.084 1.244 8.14 8.14 0 0 1-2.55 1.647c-.834-.563-1.195-1.556-.869-2.446a3.11 3.11 0 0 0-.91-6.08 3.117 3.117 0 0 0-3.113 3.113c0 .848.347 1.626.903 2.182-.048.097-.097.195-.146.299-.465.959-.993 2.043-1.195 3.259-.403 2.432.257 4.384 1.849 5.489A5.093 5.093 0 0 0 5.999 24c1.827 0 3.682-.917 5.475-1.807 1.279-.632 2.599-1.292 3.898-1.612.48-.118.98-.187 1.508-.264 1.07-.153 2.175-.312 3.168-.89a4.482 4.482 0 0 0 2.182-3.091c.174-.994 0-1.994-.444-2.87.298-.48.465-1.042.465-1.647zm-1.355 0c0 .965-.785 1.75-1.75 1.75a1.753 1.753 0 0 1-1.085-3.126l.007-.007c.056-.042.118-.084.18-.125 0 0 .008 0 .008-.007.028-.014.055-.035.083-.05.007 0 .014-.006.021-.006.028-.014.063-.028.097-.042.035-.014.07-.027.098-.041.007 0 .013-.007.02-.007.028-.007.056-.021.084-.028.007 0 .02-.007.028-.007.034-.007.062-.014.097-.02h.007l.104-.022c.007 0 .02 0 .028-.007.028 0 .055-.007.083-.007h.035c.035 0 .07-.007.111-.007h.09c.028 0 .05 0 .077.007h.014c.055.007.111.014.167.028a1.766 1.766 0 0 1 1.396 1.723zM10.043 1.39h10.93l-2.509 7.4c-.104.02-.208.055-.312.09l-2.64-5.385-2.648 5.35c-.104-.034-.216-.055-.327-.076l-2.494-7.38zm4.968 9.825a3.083 3.083 0 0 0-.938-1.668l1.438-2.904 1.452 2.967c-.43.43-.743.98-.868 1.605H15.01zm-3.481-1.098c.034-.007.062-.014.097-.02h.02c.029-.008.056-.008.084-.015h.028c.028 0 .049-.007.076-.007h.271c.028 0 .049.007.07.007.014 0 .02 0 .035.007.027.007.048.007.076.014.007 0 .014 0 .028.007l.097.02h.007c.028.008.056.015.083.029.007 0 .014.007.028.007.021.007.049.014.07.027.007 0 .014.007.02.007.028.014.056.021.084.035h.007a.374.374 0 0 1 .09.049h.007c.028.014.056.034.084.048.007 0 .007.007.013.007.028.014.05.035.077.049l.007.007c.083.062.16.132.236.201l.007.007a1.747 1.747 0 0 1 .48 1.209 1.752 1.752 0 0 1-3.502 0 1.742 1.742 0 0 1 1.32-1.695zm-6.838-.049c.966 0 1.751.786 1.751 1.751s-.785 1.751-1.75 1.751-1.752-.785-1.752-1.75.786-1.752 1.751-1.752zm16.163 6.025a3.07 3.07 0 0 1-1.508 2.133c-.758.438-1.689.577-2.669.716a17.29 17.29 0 0 0-1.64.291c-1.445.355-2.834 1.05-4.182 1.717-1.724.854-3.35 1.66-4.857 1.66a3.645 3.645 0 0 1-2.154-.688c-1.529-1.056-1.453-3.036-1.272-4.12.167-1.015.632-1.966 1.077-2.877.028-.055.049-.104.077-.16.152.056.312.098.479.126-.264 1.473.486 2.994 1.946 3.745l.264.139.284-.104c1.216-.431 2.342-1.133 3.336-2.071a9.334 9.334 0 0 0 1.445-1.716c.16.027.32.034.48.034a3.117 3.117 0 0 0 3.008-2.327h1.167a3.109 3.109 0 0 0 3.01 2.327c.576 0 1.11-.16 1.57-.43.18.52.236 1.063.139 1.605z'/%3E%3C/svg%3E" },
     "Testing Library": { color: "#E33332", url: "https://testing-library.com", icon: "data:image/svg+xml,%3Csvg fill='%23E33332' role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3ETesting Library%3C/title%3E%3Cpath d='M23.447 9.756c.028.05.053.113.078.186-.028-.06-.047-.129-.078-.186.592 2.304-1.95 5.003-5.13 4.239h.001c4.596-3.01 2.332-6.772.19-8.58-1.762-1.49-.721-1.95.021-1.95.237 0 .443.046.519.121l-.005-.004.006.004c-.018-1.433-5.066-1.11-.65 3.494 2.268 2.365-.408 7.596-3.596 3.618a.974.974 0 0 1-.071-.113c.515-.214.937-.795.937-1.753a2.383 2.383 0 0 0-.197-.986c.368-.75.707-1.647.707-2.77 0-2.684-1.742-5.076-4.18-5.076s-4.18 2.392-4.18 5.076c0 1.123.339 2.02.707 2.771a2.374 2.374 0 0 0-.197.988c0 .958.421 1.54.937 1.753a.985.985 0 0 1-.072.113C6.006 14.679 3.33 9.447 5.598 7.083c4.417-4.604-.633-4.926-.651-3.494l.008-.004c.078-.074.28-.12.515-.12.742 0 1.783.46.021 1.95-2.133 1.8-4.383 5.538.139 8.542.018.013.03.027.049.04-3.176.764-5.714-1.928-5.131-4.232l.004-.01c-.001.002-.002.005-.004.006l.001-.003-.003.007c-1.174 1.61-.606 5.779 3.778 6.168.019.003.035.009.054.012-4.36 1-3.048 7.02.021 6.056L4.388 22l.016-.003C2.27 21.652 2.11 19 3.176 18.087c1.172-1.006 2.519-.137 5.302-.932l.03-.004c-.03 2.446 2.352 3.76 1.103 5.16-1.316 1.473-3.112-.1-2.858-1.55l.006-.029-.004.008v-.004l-.004.012C5.65 22.598 7.044 24 8.61 24c.899 0 1.855-.462 2.429-1.567 1.214-2.337-2.385-6.432.96-6.432 3.344 0-.255 4.095.959 6.432.574 1.105 1.53 1.567 2.43 1.567 1.571 0 2.97-1.411 1.85-3.268l.005.021-.006-.017c.276 1.457-1.533 3.057-2.855 1.575-1.244-1.404 1.131-2.718 1.106-5.163 2.806.812 4.157-.072 5.334.94 1.066.911.906 3.564-1.228 3.91h.007c3.07.958 4.377-5.054.018-6.057l.005-.001c4.44-.362 5.009-4.573 3.822-6.184zm-20.238.39C3.072 7.9 5.019 6.073 5.62 5.565c.838-.707 1.165-1.272.998-1.727a.809.809 0 0 0-.656-.512 1.411 1.411 0 0 0-.573.03c.169-.082.365-.13.574-.13.475 0 .866.223.995.569.117.313.12 1.007-1.174 2.133-2.047 1.783-2.213 3.922-1.685 5.33.458 1.223 1.47 2.014 2.58 2.014.177 0 .355-.02.533-.057-.54.46-1.16.61-1.412.656-1.494-1.045-2.512-2.419-2.591-3.727zm5.208 6.873c-1.135.302-2.295.319-3.038.323-.924.006-1.655.01-2.333.593-.617.528-.873 1.594-.609 2.536.091.325.19.656.426.857.178.153.482.37.787.522l-.016-.004c.019.01.033.023.052.033-.993-.212-1.572-1.18-1.642-2.134-.088-1.205.602-2.728 2.832-3.055.354-.052.728-.083 1.101-.114.91-.076 1.85-.155 2.497-.54-.024.38-.046.788-.057.983zm.25-2.684c-.65.998-1.936 1.153-3.07 1.29-.32.038-.613.083-.883.138l-.356-.024c-1.801-.156-3.141-1.006-3.775-2.396a4.068 4.068 0 0 1-.353-2.055s.038-.376.108-.77c-.087 1.095.207 2.138.88 2.997a4.649 4.649 0 0 0 3.636 1.762c1.33 0 2.588-.59 3.545-1.663.33-.37.478-.398.516-.398.128.186.019.708-.247 1.119zm6.372-5.503c0 1.347-1.527 1.347-1.527 0s1.527-1.347 1.527 0zM13.234 3.34c0 .741-1.235.741-1.235 0 0-.74 1.235-.74 1.235 0zm-.258 8.156c0 .749-.06 1.356-.133 1.356s-.126-.605-.125-1.355c0-.75.062-1.356.133-1.356.07 0 .128.606.125 1.355zm-.952-1.614c.056 0 .1.73.1 1.631s-.044 1.631-.1 1.631-.1-.73-.1-1.63c0-.902.045-1.632.1-1.632zm-.193-8.21c0 .511-.849.511-.849 0s.85-.506.85 0zm-.587 4.22c0-.354.587-.351.587 0 0 .354-.587.354-.587 0zm.046 5.622c0 .768-.064 1.39-.137 1.39-.073 0-.132-.622-.131-1.389s.064-1.389.138-1.389c.074 0 .132.62.13 1.388zm0-7.495c0 .51-.849.51-.849 0s.849-.51.849 0zm-1.147-1.234c0 .353-.587.353-.587 0s.587-.353.587 0zm-.08 2.508c0 .255-.425.255-.425 0 0-.256.424-.256.424 0zm-1.1 3.54c0-1.347 1.528-1.347 1.528 0s-1.528 1.347-1.528 0zm5.327 9.088c-.078.74-.273 1.38-.446 1.946-.347 1.138-.622 2.036.242 3.002.363.407.829.622 1.346.622.64 0 1.278-.34 1.664-.889a1.97 1.97 0 0 0 .325-.844c.017.16.026.31.015.417a1.623 1.623 0 0 1-.197.646c-.336.595-1.063.98-1.85.98-.95 0-1.77-.532-2.253-1.459-.481-.927-.132-2.214.177-3.35.302-1.115.564-2.077.104-2.678-.263-.345-.727-.512-1.417-.512-.691 0-1.155.167-1.418.512-.46.6-.198 1.563.104 2.678.309 1.136.658 2.423.177 3.35-.482.927-1.303 1.459-2.252 1.459-.788 0-1.515-.385-1.851-.98a1.623 1.623 0 0 1-.182-1.058c.048.296.142.582.323.84.387.547 1.025.888 1.665.888.518 0 .984-.215 1.348-.622.862-.966.588-1.862.24-2.998-.173-.567-.369-1.21-.445-1.95-.1-.966.119-1.827.6-2.36.399-.441.967-.666 1.69-.666s1.293.224 1.69.665c.48.533.7 1.393.6 2.36zm3.029-4.647c1.11 0 2.122-.79 2.579-2.014.526-1.408.36-3.547-1.69-5.33-1.295-1.127-1.292-1.82-1.175-2.134.13-.345.52-.569.994-.569.193 0 .372.045.532.115l.011.004a1.466 1.466 0 0 0-.533-.018.809.809 0 0 0-.656.512c-.166.455.16 1.02.998 1.728.6.507 2.548 2.334 2.411 4.578-.08 1.308-1.097 2.682-2.591 3.727a3.072 3.072 0 0 1-1.412-.656c.177.038.356.057.532.057zm4.635 6.469c-.07.956-.65 1.922-1.645 2.134.015-.008.028-.018.042-.027.305-.153.608-.368.785-.52.235-.202.335-.533.426-.858.264-.942.008-2.008-.609-2.536-.678-.582-1.409-.587-2.333-.593-.743-.004-1.903-.021-3.04-.323-.01-.196-.03-.602-.054-.983.647.386 1.589.465 2.5.542.373.031.744.062 1.097.113 2.23.327 2.919 1.848 2.83 3.05zm-2.666-3.979c-.271-.056-.565-.1-.886-.14-1.135-.136-2.421-.291-3.07-1.29-.268-.41-.38-.93-.292-1.09a.145.145 0 0 1 .048-.009c.09 0 .238.073.511.379.957 1.073 2.217 1.663 3.546 1.663 1.414 0 2.774-.66 3.637-1.763.672-.858.965-1.9.88-2.994.07.393.107.77.107.77a4.068 4.068 0 0 1-.353 2.054c-.634 1.39-1.974 2.24-3.775 2.396l-.353.024zm-9.69-7.495a.236.236 0 0 1 .11.221.236.236 0 1 1-.47 0 .235.235 0 0 1 .36-.221zm4.295.443a.235.235 0 0 1-.11-.222.235.235 0 1 1 .469 0 .236.236 0 0 1-.359.222z'/%3E%3C/svg%3E" },
     "Tailwind CSS": { color: "#06B6D4", url: "https://tailwindcss.com", icon: "data:image/svg+xml,%3Csvg fill='%2306B6D4' role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3ETailwind CSS%3C/title%3E%3Cpath d='M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z'/%3E%3C/svg%3E" },
-    "Zustand": { color: "#6D28D9", url: "https://zustand-demo.pmnd.rs", icon: "data:image/svg+xml,%3Csvg fill='%236D28D9' role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3EReact%3C/title%3E%3Cpath d='M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z'/%3E%3C/svg%3E" },
     "Radix UI": { color: "#161618", url: "https://radix-ui.com", icon: "data:image/svg+xml,%3Csvg fill='%23161618' role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3ERadix UI%3C/title%3E%3Cpath d='M11.52 24a7.68 7.68 0 0 1-7.68-7.68 7.68 7.68 0 0 1 7.68-7.68V24Zm0-24v7.68H3.84V0h7.68Zm4.8 7.68a3.84 3.84 0 1 1 0-7.68 3.84 3.84 0 0 1 0 7.68Z'/%3E%3C/svg%3E" },
     "shadcn/ui": { color: "#ffffff", url: "https://ui.shadcn.com", icon: "data:image/svg+xml,%3Csvg fill='%23ffffff' role='img' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3Eshadcn/ui%3C/title%3E%3Cpath d='M22.219 11.784 11.784 22.219c-.407.407-.407 1.068 0 1.476.407.407 1.068.407 1.476 0L23.695 13.26c.407-.408.407-1.069 0-1.476-.408-.407-1.069-.407-1.476 0ZM20.132.305.305 20.132c-.407.407-.407 1.068 0 1.476.408.407 1.069.407 1.476 0L21.608 1.781c.407-.407.407-1.068 0-1.476-.408-.407-1.069-.407-1.476 0Z'/%3E%3C/svg%3E" },
 };
@@ -84,7 +84,6 @@ function TechChip({ name, tech }: { name: string; tech: { color: string; url: st
             target="_blank"
             rel="noopener noreferrer"
             className="mx-0.5 inline-flex h-[18px] items-center gap-1.5 rounded-[5px] bg-white/[0.06] border border-white/[0.08] px-1.5 align-middle font-mono text-[10px] font-medium text-zinc-300 no-underline transition-all duration-150 hover:bg-white/[0.12] hover:text-white hover:border-white/[0.15] hover:shadow-[0_0_8px_rgba(255,255,255,0.06)]"
-            style={{ animation: "pop-in 250ms cubic-bezier(0.23,1,0.32,1) both" }}
         >
             {tech.icon ? (
                 <img src={tech.icon} alt={`${name} logo`} className="size-[11px] shrink-0 object-contain" />
@@ -117,133 +116,66 @@ function renderWithTechChips(text: string): React.ReactNode[] {
 
 const categories = Array.from(new Set(faqs.map(item => item.category)));
 
-function HelpfulFeedback({ questionIndex }: { questionIndex: number }) {
-    const [feedback, setFeedback] = useState<'helpful' | 'not-helpful' | null>(null);
-
-    if (feedback) {
-        return (
-            <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex items-center gap-1.5 text-[10px] text-zinc-600 mt-2"
-            >
-                <span className="text-zinc-500">Thanks for the feedback!</span>
-            </motion.div>
-        );
-    }
-
-    return (
-        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-white/[0.04]">
-            <span className="text-[10px] text-zinc-600">Was this helpful?</span>
-            <div className="flex gap-1">
-                <motion.button
-                    whileTap={{ scale: 0.85 }}
-                    onClick={() => setFeedback('helpful')}
-                    className="p-1 rounded-md text-zinc-600 hover:text-green-400 hover:bg-green-400/10 transition-colors"
-                    aria-label="Yes, this was helpful"
-                >
-                    <ThumbsUp className="w-3 h-3" />
-                </motion.button>
-                <motion.button
-                    whileTap={{ scale: 0.85 }}
-                    onClick={() => setFeedback('not-helpful')}
-                    className="p-1 rounded-md text-zinc-600 hover:text-red-400 hover:bg-red-400/10 transition-colors"
-                    aria-label="No, this was not helpful"
-                >
-                    <ThumbsDown className="w-3 h-3" />
-                </motion.button>
-            </div>
-        </div>
-    );
-}
-
 function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen: boolean; onToggle: () => void; index: number }) {
     const answerId = `faq-answer-${index}`;
+    const buttonId = `faq-question-${index}`;
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.04 }}
-            viewport={{ once: true }}
-            className={`border rounded-lg transition-all duration-200 ${isOpen
-                ? 'border-[--accent]/20 bg-zinc-900/60'
-                : 'border-white/[0.04] bg-zinc-900/20 hover:border-white/[0.08] hover:bg-zinc-900/30'
+        <div
+            className={`rise-in border rounded-lg transition-colors duration-[250ms] ${isOpen
+                ? "border-white/15 bg-zinc-900/60"
+                : "border-white/[0.06] bg-zinc-900/20 hover:border-white/[0.12] hover:bg-zinc-900/30"
                 }`}
+            style={{ "--i": index } as CSSProperties}
         >
-            <button
-                onClick={onToggle}
-                aria-expanded={isOpen}
-                aria-controls={answerId}
-                className="w-full flex items-center justify-between p-4 text-left group"
-            >
-                <span className={`font-medium pr-6 transition-colors text-xs md:text-sm ${isOpen ? 'text-white' : 'text-zinc-300 group-hover:text-white'}`}>
-                    {faq.question}
-                </span>
-
-                <div className="flex items-center gap-3 flex-shrink-0">
-                    <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-medium bg-zinc-800/50 text-zinc-500 border border-white/[0.04]">
-                        {faq.category}
+            <h3>
+                <button
+                    id={buttonId}
+                    onClick={onToggle}
+                    aria-expanded={isOpen}
+                    aria-controls={answerId}
+                    className="w-full flex items-center justify-between p-4 text-left group rounded-lg"
+                >
+                    <span className={`font-medium pr-6 transition-colors duration-150 text-xs md:text-sm ${isOpen ? "text-white" : "text-zinc-300 group-hover:text-white"}`}>
+                        {faq.question}
                     </span>
-                    <motion.div
-                        animate={{ rotate: isOpen ? 180 : 0 }}
-                        transition={{ duration: 0.15 }}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${isOpen
-                            ? 'bg-zinc-800 text-white'
-                            : 'bg-zinc-900 text-zinc-600 group-hover:bg-zinc-800 group-hover:text-zinc-400'
-                            }`}
-                        aria-hidden="true"
-                    >
-                        <ChevronDown className="w-3 h-3" />
-                    </motion.div>
-                </div>
-            </button>
+                    <span className="flex items-center gap-3 flex-shrink-0">
+                        <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800/50 text-zinc-400 border border-white/[0.06]">
+                            {faq.category}
+                        </span>
+                        <span
+                            className={`w-6 h-6 rounded-full flex items-center justify-center transition-[background-color,color,transform] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen
+                                ? "bg-zinc-800 text-white -scale-y-100"
+                                : "bg-zinc-900 text-zinc-400 group-hover:bg-zinc-800 group-hover:text-white"
+                                }`}
+                            aria-hidden="true"
+                        >
+                            <ChevronDown className="w-3 h-3" />
+                        </span>
+                    </span>
+                </button>
+            </h3>
 
-            {/* Grid-rows accordion (CSS-only height animation) */}
+            {/* Grid-rows accordion (transitions-dev 21): CSS-only height animation */}
             <div
-                className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-                style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+                className="grid transition-[grid-template-rows] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
             >
                 <div className="overflow-hidden">
-                    <div id={answerId} role="region" className="px-4 pb-4 text-zinc-400 text-[13px] md:text-xs leading-relaxed border-t border-white/[0.04] pt-3 max-w-4xl">
+                    <div
+                        id={answerId}
+                        role="region"
+                        aria-labelledby={buttonId}
+                        inert={!isOpen}
+                        className="px-4 pb-4 text-zinc-400 text-[13px] md:text-xs leading-relaxed border-t border-white/[0.06] pt-3 max-w-4xl"
+                    >
                         <div className="flex gap-2.5 items-start">
-                            <CornerDownRight className="w-3.5 h-3.5 mt-[3px] shrink-0 text-zinc-600" />
-                            <div className="flex-1">
-                                {renderWithTechChips(faq.answer)}
-                                <HelpfulFeedback questionIndex={index} />
-                            </div>
+                            <CornerDownRight className="w-3.5 h-3.5 mt-[3px] shrink-0 text-zinc-500" aria-hidden="true" />
+                            <div className="flex-1">{renderWithTechChips(faq.answer)}</div>
                         </div>
                     </div>
                 </div>
             </div>
-        </motion.div>
-    );
-}
-
-function CategoryCount({ category, isActive }: { category: string; isActive: boolean }) {
-    const count = faqs.filter(f => f.category === category).length;
-    const [bouncing, setBouncing] = useState(false);
-    const prevActive = useRef(isActive);
-
-    useEffect(() => {
-        if (isActive && !prevActive.current) {
-            setBouncing(true);
-            const t = setTimeout(() => setBouncing(false), 300);
-            return () => clearTimeout(t);
-        }
-        prevActive.current = isActive;
-    }, [isActive]);
-
-    return (
-        <motion.span
-            animate={bouncing ? { scale: [1, 1.3, 1] } : {}}
-            transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
-            className={`relative z-10 flex items-center justify-center w-4 h-4 rounded-full text-[8px] font-bold ${isActive
-                ? "bg-white text-black"
-                : "bg-zinc-900 text-zinc-600"
-                }`}
-        >
-            {count}
-        </motion.span>
+        </div>
     );
 }
 
@@ -251,121 +183,110 @@ export function FAQ() {
     const [activeCategory, setActiveCategory] = useState("General");
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
-    const [prevCategory, setPrevCategory] = useState("General");
+    const q = searchQuery.trim().toLowerCase();
+    const searching = q.length > 0;
+    const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(searching ? null : activeCategory);
 
-    const filteredFaqs = faqs.filter((faq) => {
-        const matchesCategory = faq.category === activeCategory;
-        const matchesSearch = faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            faq.answer.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchesCategory && matchesSearch;
-    });
+    // Searching looks across every category; otherwise show the active one.
+    const filteredFaqs = faqs.filter((faq) =>
+        searching
+            ? faq.question.toLowerCase().includes(q) || faq.answer.toLowerCase().includes(q)
+            : faq.category === activeCategory
+    );
 
     const handleCategoryChange = (category: string) => {
-        setPrevCategory(activeCategory);
         setActiveCategory(category);
+        setSearchQuery("");
         setOpenIndex(null);
     };
 
     return (
-        <section className="py-16 bg-black relative" id="faq">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
-
+        <section className="py-16 bg-black relative" id="faq" aria-labelledby="faq-title">
             <div className="max-w-4xl mx-auto px-4 relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-10"
-                >
-                    <div className="inline-flex items-center gap-1.5 mb-3">
-                        <HelpCircle className="w-3.5 h-3.5 text-zinc-600" />
-                        <span className="text-[9px] uppercase tracking-[0.3em] text-[--accent] font-medium">
-                            FAQ
-                        </span>
-                    </div>
-                    <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-                        Got <span className="text-[--accent]">Questions?</span>
+                <div className="sec-head text-center mb-10">
+                    <SectionIndex id="faq" align="center" />
+                    <h2 id="faq-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
+                        Questions people ask
                     </h2>
-                    <p className="text-zinc-500 max-w-md mx-auto text-xs leading-relaxed">
-                        Common questions about my work, process, and technical approach.
+                    <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
+                        About my work, process and technical approach.
                     </p>
-                </motion.div>
+                </div>
 
-                {/* Search with icon morph */}
-                <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="relative mb-6 max-w-md mx-auto group/search"
-                >
-                    <motion.div
-                        className="absolute left-3 top-1/2 -translate-y-1/2"
-                        animate={{ rotate: searchQuery ? 90 : 0 }}
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                        {searchQuery ? (
-                            <X className="w-3.5 h-3.5 text-zinc-600 group-focus-within/search:text-white transition-colors duration-200" />
-                        ) : (
-                            <Search className="w-3.5 h-3.5 text-zinc-600 group-focus-within/search:text-white transition-colors duration-200" />
-                        )}
-                    </motion.div>
+                {/* Search: the icon swaps to a clear button while there's a query */}
+                <div className="relative mb-6 max-w-md mx-auto group/search">
+                    <span className="icon-swap absolute z-10 left-3 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within/search:text-white">
+                        <Search className="w-3.5 h-3.5" aria-hidden="true" data-state={searching ? "out" : "in"} />
+                        <button
+                            type="button"
+                            onClick={() => setSearchQuery("")}
+                            data-state={searching ? "in" : "out"}
+                            tabIndex={searching ? 0 : -1}
+                            aria-hidden={!searching}
+                            aria-label="Clear search"
+                            className="rounded-sm"
+                        >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                    </span>
                     <input
-                        type="text"
-                        placeholder="Search questions..."
+                        type="search"
+                        placeholder="Search all questions"
                         aria-label="Search frequently asked questions"
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-zinc-900/50 border border-white/[0.06] rounded-lg py-2.5 pl-9 pr-4 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-white/20 focus:bg-zinc-900/80 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.06),0_0_20px_rgba(255,255,255,0.04)] transition-all duration-200 shadow-lg shadow-black/20"
+                        onChange={(e) => {
+                            setSearchQuery(e.target.value);
+                            setOpenIndex(null);
+                        }}
+                        className="w-full bg-zinc-900/50 border border-white/[0.08] rounded-lg py-2.5 pl-9 pr-4 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 focus:bg-zinc-900/80 transition-colors duration-150 [&::-webkit-search-cancel-button]:hidden"
                     />
-                </motion.div>
+                </div>
 
-                {/* Category tabs with count bounce */}
-                <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="flex flex-wrap justify-center gap-2 mb-8"
-                >
-                    {categories.map((category) => (
-                        <motion.button
-                            key={category}
-                            whileTap={{ scale: 0.97 }}
-                            onClick={() => handleCategoryChange(category)}
-                            className={`relative flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] min-w-[44px] rounded-full text-[11px] transition-colors duration-200 ${activeCategory === category
-                                ? "text-white"
-                                : "text-zinc-500 hover:text-zinc-300"
-                                }`}
-                        >
-                            {activeCategory === category && (
-                                <motion.div
-                                    layoutId="faqActiveCategory"
-                                    className="absolute inset-0 bg-zinc-800 border border-white/15 rounded-full -z-10"
-                                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                                />
-                            )}
-                            <span className="relative z-10">{category}</span>
-                            <CategoryCount category={category} isActive={activeCategory === category} />
-                        </motion.button>
+                {/* Category tabs with a sliding pill */}
+                <div ref={containerRef} role="group" aria-label="Question categories" className="relative flex flex-wrap justify-center gap-2 mb-8">
+                    <span ref={pillRef} className="pill bg-zinc-800 border border-white/15 rounded-full" aria-hidden="true" />
+                    {categories.map((category) => {
+                        const isActive = !searching && activeCategory === category;
+                        const count = faqs.filter((f) => f.category === category).length;
+                        return (
+                            <button
+                                key={category}
+                                data-pill-key={category}
+                                onClick={() => handleCategoryChange(category)}
+                                aria-pressed={isActive}
+                                className={`press relative flex items-center gap-1.5 px-3.5 min-h-[44px] min-w-[44px] rounded-full text-[11px] transition-colors duration-150 ${isActive ? "text-white" : "text-zinc-400 hover:text-white"}`}
+                            >
+                                <span>{category}</span>
+                                <span
+                                    key={isActive ? "on" : "off"}
+                                    className={`flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-bold ${isActive ? "pop bg-white text-black" : "bg-zinc-900 text-zinc-400"}`}
+                                >
+                                    {count}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <p className="sr-only" aria-live="polite">
+                    {searching ? `${filteredFaqs.length} question${filteredFaqs.length === 1 ? "" : "s"} found` : ""}
+                </p>
+
+                {/* Keyed so the staggered entrance replays when the list changes */}
+                <div key={searching ? "search" : activeCategory} className="space-y-2">
+                    {filteredFaqs.map((faq, i) => (
+                        <FAQItem
+                            key={faq.question}
+                            faq={faq}
+                            isOpen={openIndex === i}
+                            onToggle={() => setOpenIndex(openIndex === i ? null : i)}
+                            index={i}
+                        />
                     ))}
-                </motion.div>
-
-                {/* FAQ list with grid-rows accordion */}
-                <div className="space-y-2">
-                    <AnimatePresence mode="popLayout">
-                        {filteredFaqs.map((faq, i) => (
-                            <FAQItem
-                                key={faq.question}
-                                faq={faq}
-                                isOpen={openIndex === i}
-                                onToggle={() => setOpenIndex(openIndex === i ? null : i)}
-                                index={i}
-                            />
-                        ))}
-                    </AnimatePresence>
                     {filteredFaqs.length === 0 && (
-                        <div className="text-center py-10 text-zinc-600 text-xs">
-                            No questions found matching your criteria.
-                        </div>
+                        <p className="text-center py-10 text-zinc-400 text-xs">
+                            No questions match “{searchQuery.trim()}”. Try a shorter word, or ask me directly.
+                        </p>
                     )}
                 </div>
             </div>

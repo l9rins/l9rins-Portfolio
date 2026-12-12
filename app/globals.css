@@ -1,5 +1,20 @@
 @import "tailwindcss";
-@import "./effects.css";
+@import "./dither-tiles.css";
+@import "./motion.css";
+@import "./transitions.css";
+@import "./media.css";
+@import "./micro.css";
+@import "./cursor.css";
+@import "./dither.css";
+@import "./scroll.css";
+@import "./hero.css";
+
+/* Neutrals tuned for a black background: zinc-500/600 text passes WCAG AA
+   (4.5:1) on black and on the zinc-900 cards; Tailwind's defaults don't. */
+@theme {
+  --color-zinc-500: #93939c;
+  --color-zinc-600: #85858f;
+}
 
 :root {
   --background: #000000;
@@ -18,7 +33,29 @@
 }
 
 html {
-  min-width: 360px;
+  min-width: 320px;
+}
+
+:where(#hero, #work, #services, #about, #contact) {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Desktop is laid out at 80%, like browsing with the browser zoomed out:
+   the 1100px column, type and spacing all sit smaller and denser. Touch
+   screens and narrow windows stay at 100%. --z is the factor; anything sized
+   in viewport units divides by it (100vh inside a zoomed page is only 80% of
+   the screen), and JS that writes pointer positions into CSS uses lib/zoom. */
+:root {
+  --z: 1;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --z: 0.8;
+    zoom: var(--z);
+  }
+}
+.min-h-view {
+  min-height: calc(100vh / var(--z));
 }
 
 body {
@@ -30,7 +67,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--z));
   overflow-x: hidden;
   font-size: clamp(14px, 0.95vw, 15px);
 }
@@ -40,32 +77,20 @@ video {
   filter: grayscale(100%);
 }
 
-/* Stage light atmosphere */
-.stage-light {
+/* Signal field: the site's single background layer.
+   An ordered-dither (8x8 Bayer) light dome, rendered once to a 4 KB PNG
+   (public/textures/signal.png, 640x400 cells shown at 3px each). */
+.signal-field {
   position: absolute;
-  top: -10%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  height: 500px;
-  background: radial-gradient(50% 50% at 50% 0%,
-      rgba(255, 255, 255, 0.15) 0%,
-      rgba(255, 255, 255, 0) 100%);
-  box-shadow: inset 0 0 100px rgba(16, 185, 129, 0.05);
-  pointer-events: none;
+  inset: 0 0 auto 0;
+  height: 1200px;
   z-index: 0;
-}
-
-/* Grid texture */
-.bg-grid-white {
-  background-size: 50px 50px;
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-}
-
-.mask-gradient {
-  mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+  pointer-events: none;
+  background: url("/textures/signal.png") top center / 1920px 1200px no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.11;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
 
 /* Pigeon-maps fixes */
@@ -92,20 +117,6 @@ video {
 }
 .pigeon-map-container {
   isolation: isolate;
-}
-
-/* Cloud drift animation */
-@keyframes cloud-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  20% { transform: translate(12px, -4px) scale(1.02); }
-  40% { transform: translate(28px, 2px) scale(0.98); }
-  60% { transform: translate(18px, -6px) scale(1.01); }
-  80% { transform: translate(6px, 3px) scale(0.99); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-.animate-cloud {
-  animation: cloud-drift 20s ease-in-out infinite;
 }
 
 /* Typography */
@@ -209,13 +220,6 @@ h1, h2, h3, h4, h5, h6 {
 
 .animate-border-glow {
   animation: border-glow 3s ease-in-out infinite;
-}
-
-/* Page spotlight */
-.page-spotlight {
-  background:
-    radial-gradient(ellipse 800px 400px at 50% 0%, rgba(255, 255, 255, 0.03), transparent 70%),
-    #000000;
 }
 
 /* Responsive */

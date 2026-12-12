@@ -1,9 +1,16 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
-import Image from 'next/image';
-import { RotateCcw } from 'lucide-react';
+import { useState } from "react";
+import {
+  motion,
+  MotionConfig,
+  useMotionValue,
+  useTransform,
+  animate,
+} from "framer-motion";
+import { pageZoom } from "@/lib/zoom";
+import Image from "next/image";
+import { RotateCcw } from "lucide-react";
 
 interface Card {
   id: number;
@@ -12,9 +19,9 @@ interface Card {
 }
 
 const initialCards: Card[] = [
-  { id: 1, src: '/profile/1.png', alt: 'Mark Lorenz Barangan' },
-  { id: 2, src: '/profile/2.png', alt: 'Mark Lorenz Barangan' },
-  { id: 3, src: '/profile/3.png', alt: 'Mark Lorenz Barangan' },
+  { id: 1, src: "/profile/1.png", alt: "Mark Lorenz Barangan" },
+  { id: 2, src: "/profile/2.png", alt: "Mark Lorenz Barangan" },
+  { id: 3, src: "/profile/3.png", alt: "Mark Lorenz Barangan" },
 ];
 
 export function PhotoCarousel() {
@@ -22,35 +29,44 @@ export function PhotoCarousel() {
 
   const resetCards = () => setCards(initialCards);
 
-  return (
-    <div className="relative grid h-[190px] w-[145px] md:h-[233px] md:w-[175px] place-items-center mx-auto select-none">
-      {/* Reset button when all cards swiped */}
-      {cards.length === 0 && (
-        <div style={{ gridRow: 1, gridColumn: 1 }} className="z-20">
-          <button
-            onClick={resetCards}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/15 bg-white/5 text-white text-xs font-medium hover:bg-white/10 hover:border-white/25 transition-all cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Again
-          </button>
-        </div>
-      )}
+  // Drag deltas arrive in screen pixels; the page is zoomed (lib/zoom), so map
+  // them to layout pixels and the photo stays under the finger/cursor.
+  const toLayout = (p: { x: number; y: number }) => {
+    const z = pageZoom();
+    return { x: p.x / z, y: p.y / z };
+  };
 
-      {/* Stacked cards */}
-      {cards.map((card, index) => {
-        const depth = cards.length - 1 - index;
-        return (
-          <SwipeCard
-            key={card.id}
-            card={card}
-            cards={cards}
-            setCards={setCards}
-            depth={depth}
-          />
-        );
-      })}
-    </div>
+  return (
+    <MotionConfig transformPagePoint={toLayout}>
+      <div className="relative grid h-[190px] w-[145px] md:h-[233px] md:w-[175px] place-items-center mx-auto select-none">
+        {/* Reset button when all cards swiped */}
+        {cards.length === 0 && (
+          <div style={{ gridRow: 1, gridColumn: 1 }} className="z-20">
+            <button
+              onClick={resetCards}
+              className="press flex items-center gap-2 px-4 min-h-[40px] rounded-lg border border-white/15 bg-white/5 text-white text-xs font-medium hover:bg-white/10 hover:border-white/25 transition-colors duration-150"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              Show photos again
+            </button>
+          </div>
+        )}
+
+        {/* Stacked cards */}
+        {cards.map((card, index) => {
+          const depth = cards.length - 1 - index;
+          return (
+            <SwipeCard
+              key={card.id}
+              card={card}
+              cards={cards}
+              setCards={setCards}
+              depth={depth}
+            />
+          );
+        })}
+      </div>
+    </MotionConfig>
   );
 }
 
@@ -66,8 +82,6 @@ function SwipeCard({
   depth: number;
 }) {
   const x = useMotionValue(0);
-  const [isIdle, setIsIdle] = useState(false);
-  const idleTimer = useRef<NodeJS.Timeout | null>(null);
 
   const rotateRaw = useTransform(x, [-150, 150], [-18, 18]);
   const opacity = useTransform(x, [-100, 0, 100], [0, 1, 0]);
@@ -79,40 +93,42 @@ function SwipeCard({
     return `${rotateRaw.get() + offset}deg`;
   });
 
-  // Breathing animation for idle background cards
-  useEffect(() => {
-    if (isFront || depth === 0) {
-      setIsIdle(false);
-      return;
-    }
-
-    const resetIdle = () => {
-      if (idleTimer.current) clearTimeout(idleTimer.current);
-      setIsIdle(false);
-      idleTimer.current = setTimeout(() => setIsIdle(true), 3000);
-    };
-
-    resetIdle();
-    return () => {
-      if (idleTimer.current) clearTimeout(idleTimer.current);
-    };
-  }, [isFront, depth, cards.length]);
-
   const handleDragEnd = (_: unknown, info: { offset: { x: number } }) => {
-    setIsIdle(false);
-    if (idleTimer.current) clearTimeout(idleTimer.current);
     if (Math.abs(info.offset.x) > 100) {
       setCards((pv) => pv.filter((v) => v.id !== card.id));
     } else {
-      animate(x, 0, { type: 'spring', stiffness: 400, damping: 40 });
+      animate(x, 0, { type: "spring", stiffness: 400, damping: 40 });
     }
   };
 
-  const breatheScale = isFront ? 1 : Math.max(0.85, 0.94 - depth * 0.04);
+  const stackScale = isFront ? 1 : Math.max(0.85, 0.94 - depth * 0.04);
+
+  // Keyboard: arrows (or Enter/Space) fling the front photo off the stack.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!isFront) return;
+    const dir =
+      e.key === "ArrowLeft"
+        ? -1
+        : ["ArrowRight", "Enter", " "].includes(e.key)
+          ? 1
+          : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduce) {
+      setCards((pv) => pv.filter((v) => v.id !== card.id));
+      return;
+    }
+    animate(x, dir * 160, { duration: 0.25, ease: [0.22, 1, 0.36, 1] }).then(
+      () => setCards((pv) => pv.filter((v) => v.id !== card.id)),
+    );
+  };
 
   return (
     <motion.div
-      className="absolute h-[190px] w-[145px] md:h-[233px] md:w-[175px] origin-bottom overflow-hidden rounded-lg hover:cursor-grab active:cursor-grabbing"
+      className="portrait absolute h-[190px] w-[145px] md:h-[233px] md:w-[175px] origin-bottom overflow-hidden rounded-lg bg-zinc-950 hover:cursor-grab active:cursor-grabbing"
       style={{
         gridRow: 1,
         gridColumn: 1,
@@ -120,36 +136,34 @@ function SwipeCard({
         opacity,
         rotate,
         boxShadow: isFront
-          ? '0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3)'
+          ? "0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3)"
           : undefined,
       }}
-      animate={{
-        scale: isIdle && !isFront
-          ? [breatheScale, breatheScale + 0.02, breatheScale]
-          : breatheScale,
-      }}
-      transition={isIdle && !isFront ? {
-        scale: {
-          duration: 2,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }
-      } : {
-        scale: { duration: 0.3 }
-      }}
-      drag={isFront ? 'x' : false}
+      animate={{ scale: stackScale }}
+      transition={{ scale: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
+      tabIndex={isFront ? 0 : -1}
+      role={isFront ? "button" : undefined}
+      aria-label={
+        isFront
+          ? "Photo of Mark. Press Enter or an arrow key for the next photo."
+          : undefined
+      }
+      aria-hidden={isFront ? undefined : true}
+      data-cursor-label={isFront ? "Drag" : undefined}
+      data-front={isFront}
+      onKeyDown={onKeyDown}
+      drag={isFront ? "x" : false}
       dragConstraints={{ left: -150, right: 150, top: 0, bottom: 0 }}
       onDragEnd={handleDragEnd}
     >
       <Image
         src={card.src}
-        alt={card.alt}
+        alt={isFront ? card.alt : ""}
         width={175}
         height={233}
         sizes="(max-width: 768px) 145px, 175px"
         draggable={false}
-        className="h-full w-full select-none object-cover"
-        priority={isFront}
+        className="relative h-full w-full select-none object-cover"
       />
     </motion.div>
   );

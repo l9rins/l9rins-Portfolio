@@ -1,45 +1,77 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { CustomCursor } from "@/components/ui/CustomCursor";
 import SmoothScroll from "@/components/SmoothScroll";
-// import { RightClickBlocker } from "@/components/RightClickBlocker";
+import { SiteChrome } from "@/components/SiteChrome";
+import { SITE, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
+// Mono is only used for small labels: don't let it compete with the
+// content font for bandwidth on first load.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
-  title: "Mark Lorenz Barangan - Cloud Security + Full-Stack Engineer",
-  description:
-    "Cloud security and full-stack engineer based in Cebu, building on AWS, Stellar, and AI/ML. Open to senior roles and high-impact projects.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE.title,
+  description: SITE.description,
+  applicationName: SITE.name,
+  authors: [{ name: SITE.name, url: SITE_URL }],
+  creator: SITE.name,
+  // Mark's face, cropped from public/profile/1.png and kept monochrome like
+  // the site's photos. app/favicon.ico (16/32/48) is picked up automatically.
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/icon.png", type: "image/png", sizes: "256x256" }],
+    apple: "/apple-touch-icon.png",
   },
-  manifest: "/manifest.json",
   alternates: {
-    canonical: "https://marklorenzbarangan.vercel.app",
+    canonical: "/",
   },
   openGraph: {
-    title: "Mark Lorenz Barangan - Cloud Security + Full-Stack Engineer",
-    description:
-      "Cloud security and full-stack engineer based in Cebu, building on AWS, Stellar, and AI/ML.",
-    type: "website",
-    url: "https://marklorenzbarangan.vercel.app",
+    title: SITE.title,
+    description: SITE.shortDescription,
+    type: "profile",
+    url: "/",
+    siteName: SITE.name,
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mark Lorenz Barangan - Cloud Security + Full-Stack Engineer",
-    description:
-      "Cloud security and full-stack engineer based in Cebu, building on AWS, Stellar, and AI/ML.",
+    title: SITE.title,
+    description: SITE.shortDescription,
+    creator: SITE.xHandle,
   },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE.name,
+  url: SITE_URL,
+  jobTitle: SITE.jobTitle,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Cebu",
+    addressCountry: "PH",
+  },
+  sameAs: [`${SITE.github}/`, SITE.x, SITE.linkedin],
 };
 
 export default function RootLayout({
@@ -48,51 +80,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable}`}>
       <head>
+        {/* Marks JS as available before first paint, so reveal-on-scroll
+            only hides content when it can also show it again. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              name: "Mark Lorenz Barangan",
-              url: "https://marklorenzbarangan.vercel.app",
-              jobTitle: "Cloud Security + Full-Stack Engineer",
-              sameAs: [
-                "https://github.com/l9rins/",
-                "https://x.com/realmarquee_dev",
-                "https://www.linkedin.com/in/l9rinsishere/",
-              ],
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
       <body className="bg-black text-white antialiased">
         <ThemeProvider>
-          <CustomCursor />
           <SmoothScroll>
             <a
-              href="#work"
+              href="#main"
               className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:bg-white focus:text-black focus:px-4 focus:py-2 focus:rounded-lg"
             >
               Skip to content
             </a>
-            <main>{children}</main>
+            <SiteChrome />
+            <main id="main">{children}</main>
           </SmoothScroll>
-          {/* <RightClickBlocker /> */}
         </ThemeProvider>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js');
-                });
-              }
-            `,
-          }}
-        />
       </body>
     </html>
   );

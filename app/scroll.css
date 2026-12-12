@@ -1,0 +1,482 @@
+/* ───────────────────────────────────────────────────────────────
+   Scroll system. Everything here is a CSS scroll-driven animation:
+   it runs on the compositor, is scrubbed by the scrollbar (no timers),
+   and needs no JavaScript. Baseline in every major engine since
+   Firefox 159 (Oct 2026); older browsers get the JS reveal fallback
+   in motion.css, and reduced motion gets static, fully visible content.
+
+   Rules of the system
+   - Each section has its own move; nothing is a generic fade-up.
+   - Entrances are scrubbed over the first ~third of an element's
+     trip into view, so content is settled long before you read it.
+   - Parallax only moves backgrounds, watermarks and media inside a
+     clipped frame. Text never moves at a different speed than the page.
+   - Individual transform properties (translate / scale / rotate) so
+     scroll motion composes with hover and press transforms instead of
+     fighting them.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Page progress hairline in the nav: hidden where it can't be driven. */
+.scroll-progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), #fff);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* ── Global ─────────────────────────────────────────────── */
+    .scroll-progress {
+      display: block;
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes grow-x {
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    /* Signal field (background dither): drifts down at ~1/3 speed, so it
+       sits visibly behind the hero instead of being painted on it. */
+    .signal-field {
+      animation: sf-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 1200px;
+    }
+    @keyframes sf-drift {
+      to {
+        transform: translate3d(0, 420px, 0);
+      }
+    }
+
+    /* ── Hero: recedes in layers as you leave it ────────────────
+       Driven by the first 720px of page scroll (not by the hero's own
+       visibility, which is already part-way through at load). The CSS
+       entrance (tile-in / tile-rise) runs second in the list so it wins
+       during its first 500ms; after that the scroll animation owns it. */
+    .hero-bio {
+      animation:
+        hero-recede linear both,
+        tile-rise var(--duration-very-slow) var(--ease-smooth-out) backwards;
+      animation-timeline: scroll(root), auto;
+      animation-range: 0px 720px, normal;
+      transform-origin: 50% 0%;
+    }
+    .hero-side {
+      animation:
+        hero-lift linear both,
+        tile-in var(--duration-very-slow) var(--ease-smooth-out) calc(var(--i, 0) * 40ms + 50ms) backwards;
+      animation-timeline: scroll(root), auto;
+      animation-range: 0px 720px, normal;
+    }
+    .hero-side-2 {
+      --lift: -70px;
+    }
+    .hero-strip {
+      animation:
+        hero-strip linear both,
+        tile-in var(--duration-very-slow) var(--ease-smooth-out) calc(var(--i, 0) * 40ms + 50ms) backwards;
+      animation-timeline: scroll(root), auto;
+      animation-range: 120px 820px, normal;
+    }
+    @keyframes hero-recede {
+      to {
+        scale: 0.94;
+        translate: 0 40px;
+        opacity: 0.2;
+      }
+    }
+    @keyframes hero-lift {
+      to {
+        translate: 0 var(--lift, -110px);
+        opacity: 0;
+      }
+    }
+    @keyframes hero-strip {
+      to {
+        translate: 0 -30px;
+        opacity: 0.25;
+      }
+    }
+
+    /* ── Handoff: every section recedes as the next one arrives ──
+       Only in the last half of its exit, when its bottom edge is in the top
+       half of the screen, so it never dims what you're still reading. */
+    .sec {
+      animation: sec-out linear both;
+      animation-timeline: view();
+      animation-range: exit 50% exit 100%;
+      transform-origin: 50% 100%;
+    }
+    @keyframes sec-out {
+      to {
+        opacity: 0.22;
+        scale: 0.965;
+      }
+    }
+
+    /* Divider: opens out from the centre, then a read-head sweeps across. */
+    .rule {
+      view-timeline: --rule block;
+    }
+    .rule-tex {
+      animation: rule-open linear both;
+      animation-timeline: --rule;
+      animation-range: cover 5% cover 45%;
+    }
+    @keyframes rule-open {
+      from {
+        transform: scaleX(0.08);
+        opacity: 0;
+      }
+      to {
+        opacity: 0.3;
+      }
+    }
+    .rule-head {
+      display: block;
+      animation: rule-scan linear both;
+      animation-timeline: --rule;
+      animation-range: cover 25% cover 70%;
+    }
+    @keyframes rule-scan {
+      from {
+        left: 0%;
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      to {
+        left: 100%;
+        opacity: 0;
+      }
+    }
+
+    /* Section heads: the index rule draws, the title wipes up out of a
+       mask, the lead settles a beat later. One named timeline per head. */
+    .sec-head {
+      view-timeline: --head block;
+    }
+    .sec-head .sec-index-rule {
+      animation: grow-x linear both;
+      animation-timeline: --head;
+      animation-range: entry 0% cover 32%;
+      transform: scaleX(0);
+    }
+    .sec-head .sec-index {
+      animation: index-in linear both;
+      animation-timeline: --head;
+      animation-range: entry 0% cover 28%;
+    }
+    .sec-head h2 {
+      animation: title-wipe linear both;
+      animation-timeline: --head;
+      animation-range: entry 10% cover 36%;
+    }
+    .sec-head h2 + p {
+      animation: lead-in linear both;
+      animation-timeline: --head;
+      animation-range: cover 18% cover 40%;
+    }
+    @keyframes index-in {
+      from {
+        opacity: 0;
+        letter-spacing: 0.3em;
+      }
+    }
+    @keyframes title-wipe {
+      from {
+        clip-path: inset(0 0 100% 0);
+        translate: 0 0.45em;
+      }
+      to {
+        clip-path: inset(0 0 -25% 0);
+      }
+    }
+    @keyframes lead-in {
+      from {
+        opacity: 0;
+        translate: 0 8px;
+      }
+    }
+
+    /* ── Services: the 2×2 grid assembles from the sides ───────── */
+    .svc-card {
+      --sx: -32px;
+      --rot: -1.5deg;
+      animation: svc-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover calc(32% + var(--i, 0) * 3%);
+    }
+    .svc-card:nth-child(even) {
+      --sx: 32px;
+      --rot: 1.5deg;
+    }
+    @keyframes svc-in {
+      from {
+        opacity: 0;
+        translate: var(--sx) 28px;
+        rotate: var(--rot);
+        scale: 0.96;
+      }
+    }
+
+    /* ── Work: cards rise in a staggered wave, frames open like a
+       shutter, and the media drifts inside its frame (parallax). ─ */
+    .work-card {
+      animation: work-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) cover calc(30% + var(--i, 0) * 5%);
+    }
+    @keyframes work-in {
+      from {
+        opacity: 0;
+        translate: 0 64px;
+        scale: 0.97;
+      }
+    }
+    .work-card .media-frame {
+      animation: shutter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    @keyframes shutter {
+      from {
+        clip-path: inset(12% 8% 12% 8% round 24px);
+      }
+      to {
+        clip-path: inset(0 round 0px);
+      }
+    }
+    .media-parallax {
+      animation: media-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    /* …and the picture itself arrives as dither: pixels land in Bayer
+       order as the card scrolls in, and break back up if you scroll away. */
+    .work-card .media-surface {
+      -webkit-mask-size: 24px 24px;
+      mask-size: 24px 24px;
+      -webkit-mask-repeat: repeat;
+      mask-repeat: repeat;
+      animation: dz-acquire linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 36%;
+    }
+    @keyframes media-drift {
+      from {
+        translate: 0 -5%;
+      }
+      to {
+        translate: 0 5%;
+      }
+    }
+
+    /* ── Activity: the calendar sweeps in column by column, scrubbed ─
+       The timeline is named on the card around the grid, because the grid
+       itself sits in a horizontal scroller (which has no vertical scroll
+       for a view timeline to follow). */
+    .gh-card {
+      view-timeline: --gh block;
+    }
+    .gh-cell {
+      animation: gh-sweep linear both;
+      animation-timeline: --gh;
+      animation-range: cover calc(var(--c, 0) * 0.5%) cover calc(14% + var(--c, 0) * 0.5%);
+    }
+    @keyframes gh-sweep {
+      from {
+        opacity: 0;
+        scale: 0.3;
+      }
+    }
+
+    /* ── Testimonials: the row is pushed sideways by your scroll, on top
+       of its own slow drift. ───────────────────────────────────── */
+    .quote-drift {
+      animation: quote-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes quote-drift {
+      from {
+        translate: 10% 0;
+      }
+      to {
+        translate: -10% 0;
+      }
+    }
+
+    /* ── Experience: each stop ignites as the centre line reaches it,
+       the cards slide out from the line, the year watermark drifts. ─ */
+    .tl-item {
+      view-timeline: --tl-item block;
+    }
+    .tl-dot {
+      animation: tl-ignite linear both;
+      animation-timeline: --tl-item;
+      animation-range: cover 18% cover 34%;
+    }
+    @keyframes tl-ignite {
+      from {
+        scale: 0.35;
+        background-color: #000;
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+      70% {
+        background-color: #000;
+      }
+      to {
+        scale: 1;
+        background-color: #fff;
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.08);
+      }
+    }
+    .tl-card {
+      --tx: 40px;
+      animation: tl-card-in linear both;
+      animation-timeline: --tl-item;
+      animation-range: entry 0% cover 34%;
+    }
+    .tl-card-l {
+      --tx: -40px;
+    }
+    @media (max-width: 767px) {
+      .tl-card,
+      .tl-card-l {
+        --tx: 24px;
+      }
+    }
+    @keyframes tl-card-in {
+      from {
+        opacity: 0;
+        translate: var(--tx) 0;
+      }
+    }
+    .tl-watermark {
+      animation: watermark-drift linear both;
+      animation-timeline: --tl-item;
+      animation-range: cover;
+    }
+    @keyframes watermark-drift {
+      from {
+        translate: 0 70px;
+      }
+      to {
+        translate: 0 -70px;
+      }
+    }
+
+    /* ── Contact: the closing line fills in as you arrive ──────── */
+    .wipe-text {
+      color: transparent;
+      background: linear-gradient(90deg, #fff 0 50%, #3f3f46 50% 100%) 100% 0 / 200% 100% no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    /* The page ends soon after this head, so every move here must finish by
+       the time it is fully on screen (contain 0%), or it would stop half-way
+       at the bottom of the page. Both moves are listed together: separate
+       rules would overwrite each other's animation. */
+    .sec-head-end .sec-index,
+    .sec-head-end .sec-index-rule {
+      animation-range: entry 0% contain 0%;
+    }
+    .sec-head-end h2.wipe-text {
+      animation:
+        title-wipe linear both,
+        wipe linear both;
+      animation-timeline: --head, --head;
+      animation-range:
+        entry 0% entry 80%,
+        entry 20% contain 0%;
+    }
+    .sec-head-end h2 + p {
+      animation-range: entry 40% contain 0%;
+    }
+    @keyframes wipe {
+      to {
+        background-position: 0 0;
+      }
+    }
+
+    /* Footer horizon: clouds drift with your scroll and resolve as they
+       come into view. */
+    .horizon-img {
+      -webkit-mask-size: 24px 24px;
+      mask-size: 24px 24px;
+      -webkit-mask-repeat: repeat;
+      mask-repeat: repeat;
+      animation:
+        horizon-drift linear both,
+        dz-acquire linear both;
+      animation-timeline: view(), view();
+      animation-range: cover, entry 0% cover 45%;
+    }
+    @keyframes horizon-drift {
+      from {
+        translate: 4% 0;
+      }
+      to {
+        translate: -4% 0;
+      }
+    }
+
+    /* ── Case study ─────────────────────────────────────────────── */
+    .case-block {
+      animation: lead-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    .lang-seg {
+      animation: lang-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    @keyframes lang-grow {
+      from {
+        scale: 0 1;
+      }
+    }
+
+    /* The JS reveal (motion.css) is the fallback; here scroll does it. */
+    .js .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+}
+
+/* Section HUD progress fills need the section timelines hoisted to the
+   page (timeline-scope). Where that isn't supported, ticks still light up. */
+@supports (timeline-scope: --a) and (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hud-fill {
+      animation: grow-y linear both;
+      animation-timeline: var(--tl);
+      animation-range: contain;
+    }
+    @keyframes grow-y {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+  }
+}

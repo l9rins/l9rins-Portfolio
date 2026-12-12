@@ -1,0 +1,100 @@
+/* Target-lock reticle (components/cursor/Cursor.tsx).
+   Two fixed layers: the corners blend by difference, so they stay visible
+   on white buttons; the caption is a plain pill on top. */
+.cursor {
+  display: contents;
+}
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  display: none;
+}
+.cursor[data-enabled="true"] .cursor-layer {
+  display: block;
+}
+.cursor-corners {
+  mix-blend-mode: difference;
+}
+.cursor-c {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 0 solid #fff;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+.cursor-tl {
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.cursor-tr {
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+  margin-left: -9px;
+}
+.cursor-bl {
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+  margin-top: -9px;
+}
+.cursor-br {
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+  margin-left: -9px;
+  margin-top: -9px;
+}
+.cursor[data-visible="true"][data-mode="idle"] .cursor-c {
+  opacity: 0.45;
+}
+.cursor[data-visible="true"][data-mode="lock"] .cursor-c,
+.cursor[data-visible="true"][data-mode="label"] .cursor-c {
+  opacity: 1;
+}
+
+.cursor-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cursor-label > span {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #fff;
+  color: #000;
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.9) translateY(-2px);
+  transform-origin: 0 0;
+  transition:
+    opacity var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-smooth-out);
+}
+.cursor[data-visible="true"][data-mode="label"] .cursor-label > span {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-fast);
+}
+
+/* Magnetic controls lean toward the pointer (translate is set in JS) and
+   spring back when it leaves. */
+[data-magnetic] {
+  transition:
+    translate var(--duration-fast) var(--ease-smooth-out),
+    transform var(--duration-quick) var(--ease-smooth-out);
+}
+
+@media print {
+  .cursor-layer {
+    display: none !important;
+  }
+}
