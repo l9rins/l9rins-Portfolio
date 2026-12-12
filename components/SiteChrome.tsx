@@ -5,6 +5,7 @@ import { AskMarkHost } from "@/components/ask/AskMarkHost";
 import { GlareTracker } from "@/components/GlareTracker";
 import { Cursor } from "@/components/cursor/Cursor";
 import { NavigationBridge } from "@/components/nav/NavigationBridge";
+import { ViewTransitionGuard } from "@/components/nav/ViewTransitionGuard";
 
 /**
  * Everything that persists across routes. Mounted once in the root layout,
@@ -14,6 +15,7 @@ import { NavigationBridge } from "@/components/nav/NavigationBridge";
 export function SiteChrome() {
   return (
     <>
+      <ViewTransitionGuard />
       <Navbar />
       {/* Dithered scan band that sweeps the screen during page changes
           (app/dither.css). Off-screen and invisible otherwise. */}
