@@ -38,8 +38,8 @@ export const metadata: Metadata = {
   applicationName: SITE.name,
   authors: [{ name: SITE.name, url: SITE_URL }],
   creator: SITE.name,
-  // Mark's face, cropped from public/profile/1.png and kept monochrome like
-  // the site's photos. app/favicon.ico (16/32/48) is picked up automatically.
+  // Mark's face, in colour, from the photo he picked. app/favicon.ico
+  // (16/32/48, cropped tighter so it reads small) is picked up automatically.
   icons: {
     icon: [{ url: "/icon.png", type: "image/png", sizes: "256x256" }],
     apple: "/apple-touch-icon.png",
