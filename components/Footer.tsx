@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import {
   Github, Twitter, Linkedin, Mail, Send, MapPin, ArrowUp, Check
@@ -9,13 +9,39 @@ import { SITE } from "@/lib/site";
 import { CopyEmail } from "@/components/CopyEmail";
 import { LoadTime } from "@/components/LoadTime";
 import { scrollToId } from "@/lib/scroll";
+import { SectionIndex } from "@/components/ui/SectionIndex";
+import { RollText } from "@/components/ui/RollText";
 
 export function Footer() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "message", string>>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const validate = () => {
+    const next: typeof errors = {};
+    if (!formData.name.trim()) next.name = "Add your name";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) next.email = "Add an email I can reply to";
+    if (formData.message.trim().length < 10) next.message = "A sentence or two about the project";
+    return next;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length) {
+      // Replays the shake and sends focus to the first field to fix.
+      const form = formRef.current;
+      if (form) {
+        form.classList.remove("is-shaking");
+        void form.offsetWidth;
+        form.classList.add("is-shaking");
+      }
+      const first = (["name", "email", "message"] as const).find((k) => found[k]);
+      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
     const subject = encodeURIComponent(`Portfolio Inquiry from ${formData.name}`);
     const body = encodeURIComponent(formData.message + `\n\nFrom: ${formData.name}\nEmail: ${formData.email}`);
     window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
@@ -25,12 +51,16 @@ export function Footer() {
   };
 
   return (
-    <footer id="contact" className="relative z-10 bg-black overflow-hidden">
+    <footer id="contact" className="relative z-10 bg-black overflow-hidden" style={{ viewTimelineName: "--s-contact" } as CSSProperties}>
 
       {/* ===== GLOBAL COMMUNITY SECTION ===== */}
-      <div className="relative py-10 border-t border-white/[0.04]">
-        <Reveal className="max-w-[1100px] mx-auto px-6 md:px-10 text-center">
-          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
+      <div className="relative py-10 md:py-16 border-t border-white/[0.04] overflow-hidden">
+        <div className="horizon" aria-hidden="true">
+          <div className="horizon-img" />
+        </div>
+        <Reveal className="relative z-[1] sec-head sec-head-end max-w-[1100px] mx-auto px-6 md:px-10 text-center">
+          <SectionIndex id="contact" align="center" />
+          <h2 className="wipe-text text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight mb-3">
             Let&apos;s build something that scales
           </h2>
           <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
@@ -69,9 +99,10 @@ export function Footer() {
                   aria-label={label}
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="press lift w-11 h-11 rounded-lg bg-zinc-900/80 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:border-white/25"
+                  data-tip={label}
+                  className="press lift tip social-btn w-11 h-11 rounded-lg bg-zinc-900/80 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:border-white/25"
                 >
-                  <Icon className="w-4 h-4" aria-hidden="true" />
+                  <Icon className="social-icon w-4 h-4" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -85,36 +116,70 @@ export function Footer() {
 
           {/* Right: Contact Form */}
           <Reveal delay={40}>
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="contact-form space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <input
                   type="text"
+                  name="name"
+                  autoComplete="name"
                   placeholder="Your name"
                   aria-label="Your name"
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={errors.name ? "err-name" : undefined}
+                  data-invalid={errors.name ? "true" : undefined}
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => {
+                    setFormData({ ...formData, name: e.target.value });
+                    if (errors.name) setErrors({ ...errors, name: undefined });
+                  }}
                   className="bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200"
                 />
                 <input
                   type="email"
+                  name="email"
+                  autoComplete="email"
                   placeholder="you@company.com"
                   aria-label="Your email"
+                  aria-invalid={errors.email ? true : undefined}
+                  aria-describedby={errors.email ? "err-email" : undefined}
+                  data-invalid={errors.email ? "true" : undefined}
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) => {
+                    setFormData({ ...formData, email: e.target.value });
+                    if (errors.email) setErrors({ ...errors, email: undefined });
+                  }}
                   className="bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200"
                 />
               </div>
               <textarea
+                name="message"
                 placeholder="Tell me about your project, timeline, and goals..."
                 aria-label="Your message"
+                aria-invalid={errors.message ? true : undefined}
+                aria-describedby={errors.message ? "err-message" : undefined}
+                data-invalid={errors.message ? "true" : undefined}
                 value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                onChange={(e) => {
+                  setFormData({ ...formData, message: e.target.value });
+                  if (errors.message) setErrors({ ...errors, message: undefined });
+                }}
                 rows={4}
                 className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/15 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.04)] shadow-[inset_0_1px_3px_0_rgba(0,0,0,0.4)] transition-all duration-200 resize-none min-h-[80px]"
               />
+              {Object.values(errors).some(Boolean) && (
+                <ul className="form-errors flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-rose-300" role="alert">
+                  {(["name", "email", "message"] as const).map((k) =>
+                    errors[k] ? (
+                      <li key={k} id={`err-${k}`} className="err-in">
+                        {errors[k]}
+                      </li>
+                    ) : null
+                  )}
+                </ul>
+              )}
               <button
                 type="submit"
-                className={`press w-full relative flex items-center justify-center gap-2 font-semibold min-h-[44px] text-xs rounded-lg transition-colors duration-[250ms] ${
+                className={`press roll-host w-full relative flex items-center justify-center gap-2 font-semibold min-h-[44px] text-xs rounded-lg transition-colors duration-[250ms] ${
                   submitted ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-white text-black hover:bg-white/90"
                 }`}
               >
@@ -123,7 +188,7 @@ export function Footer() {
                   <Check className="w-3.5 h-3.5" data-state={submitted ? "in" : "out"} />
                 </span>
                 <span className="icon-swap">
-                  <span data-state={submitted ? "out" : "in"}>Write the email</span>
+                  <span data-state={submitted ? "out" : "in"}><RollText>Write the email</RollText></span>
                   <span data-state={submitted ? "in" : "out"}>Opened in your email app</span>
                 </span>
               </button>
@@ -146,10 +211,13 @@ export function Footer() {
 
             <button
               onClick={() => scrollToId("top")}
-              className="press lift w-11 h-11 rounded-lg bg-zinc-900 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:border-white/25"
+              className="press lift to-top w-11 h-11 rounded-lg bg-zinc-900 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:border-white/25 overflow-hidden"
               aria-label="Back to top"
             >
-              <ArrowUp className="w-4 h-4" aria-hidden="true" />
+              <span className="to-top-icon" aria-hidden="true">
+                <ArrowUp className="w-4 h-4" />
+                <ArrowUp className="w-4 h-4" />
+              </span>
             </button>
           </div>
         </div>

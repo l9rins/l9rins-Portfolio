@@ -1,5 +1,13 @@
 @import "tailwindcss";
+@import "./dither-tiles.css";
 @import "./motion.css";
+@import "./transitions.css";
+@import "./media.css";
+@import "./micro.css";
+@import "./cursor.css";
+@import "./dither.css";
+@import "./scroll.css";
+@import "./hero.css";
 
 /* Neutrals tuned for a black background: zinc-500/600 text passes WCAG AA
    (4.5:1) on black and on the zinc-900 cards; Tailwind's defaults don't. */
@@ -32,6 +40,24 @@ html {
   scroll-margin-top: 4.5rem;
 }
 
+/* Desktop is laid out at 80%, like browsing with the browser zoomed out:
+   the 1100px column, type and spacing all sit smaller and denser. Touch
+   screens and narrow windows stay at 100%. --z is the factor; anything sized
+   in viewport units divides by it (100vh inside a zoomed page is only 80% of
+   the screen), and JS that writes pointer positions into CSS uses lib/zoom. */
+:root {
+  --z: 1;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --z: 0.8;
+    zoom: var(--z);
+  }
+}
+.min-h-view {
+  min-height: calc(100vh / var(--z));
+}
+
 body {
   background: #000000;
   color: var(--foreground);
@@ -41,7 +67,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--z));
   overflow-x: hidden;
   font-size: clamp(14px, 0.95vw, 15px);
 }
@@ -91,20 +117,6 @@ video {
 }
 .pigeon-map-container {
   isolation: isolate;
-}
-
-/* Cloud drift animation */
-@keyframes cloud-drift {
-  0% { transform: translate(0, 0) scale(1); }
-  20% { transform: translate(12px, -4px) scale(1.02); }
-  40% { transform: translate(28px, 2px) scale(0.98); }
-  60% { transform: translate(18px, -6px) scale(1.01); }
-  80% { transform: translate(6px, 3px) scale(0.99); }
-  100% { transform: translate(0, 0) scale(1); }
-}
-
-.animate-cloud {
-  animation: cloud-drift 20s ease-in-out infinite;
 }
 
 /* Typography */

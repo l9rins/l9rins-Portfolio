@@ -1,5 +1,6 @@
 import { getGitHubActivity, GITHUB_USER } from "@/lib/github";
 import { ContributionGrid } from "@/components/github/ContributionGrid";
+import { SectionIndex } from "@/components/ui/SectionIndex";
 
 const fmtDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -12,7 +13,8 @@ export async function GitHubActivity() {
   return (
     <section id="activity" aria-labelledby="activity-title" className="relative z-10">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
+        <div className="sec-head">
+          <SectionIndex id="activity" />
           <h2 id="activity-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
             GitHub activity
           </h2>

@@ -123,9 +123,13 @@
 }
 
 /* Icon swap (transitions-dev 09): two icons share a slot. */
-.icon-swap {
-  position: relative;
-  display: inline-grid;
+/* In the components layer so utilities on the same element win (the FAQ
+   search icon positions itself with absolute/top/left utilities). */
+@layer components {
+  .icon-swap {
+    position: relative;
+    display: inline-grid;
+  }
 }
 .icon-swap > * {
   grid-area: 1 / 1;
@@ -213,19 +217,28 @@
 }
 
 /* ── GitHub contribution graph ─────────────────────────────── */
+/* Cells size themselves to the card (container query units), so the year
+   fits without a scrollbar wherever there's room; below ~11px cells the grid
+   scrolls sideways instead (phones), with a thin, quiet scrollbar. */
+.gh-scroll {
+  container-type: inline-size;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.gh-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.gh-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.gh-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
 .gh {
-  --cell: 11px;
   --gap: 3px;
-}
-@media (min-width: 1024px) {
-  .gh {
-    --cell: 13px;
-  }
-}
-@media (min-width: 1280px) {
-  .gh {
-    --cell: 15px;
-  }
+  /* (width - weekday column - one gap per week - 1px rounding slack) / weeks */
+  --cell: clamp(11px, calc((100cqw - 29px - var(--weeks, 53) * var(--gap)) / var(--weeks, 53)), 16px);
 }
 .gh-months,
 .gh-grid {
@@ -294,7 +307,8 @@
   color: rgba(255, 255, 255, 0.9);
   pointer-events: none;
 }
-@media (min-width: 1024px) {
+/* Counts appear once cells reach ~13px: 29 + 53 × (13 + 3) ≈ 880px. */
+@container (min-width: 880px) {
   .gh-n {
     display: block;
   }
@@ -351,13 +365,17 @@
     transform: none;
   }
 }
-.js .reveal:not([data-shown="true"]) .gh-cell {
-  opacity: 0;
-}
-.js .reveal[data-shown="true"] .gh-cell {
-  /* backwards, not both: once finished, hover transforms work again */
-  animation: gh-in var(--duration-fast) var(--ease-smooth-out) backwards;
-  animation-delay: calc(var(--c, 0) * 7ms);
+/* Fallback only: where scroll-driven animations exist, scroll.css scrubs
+   the same sweep with the scrollbar instead. */
+@supports not (animation-timeline: view()) {
+  .js .reveal:not([data-shown="true"]) .gh-cell {
+    opacity: 0;
+  }
+  .js .reveal[data-shown="true"] .gh-cell {
+    /* backwards, not both: once finished, hover transforms work again */
+    animation: gh-in var(--duration-fast) var(--ease-smooth-out) backwards;
+    animation-delay: calc(var(--c, 0) * 7ms);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .gh-cell,

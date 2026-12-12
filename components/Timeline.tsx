@@ -1,5 +1,6 @@
 
 import { Briefcase, Check } from "lucide-react";
+import { SectionIndex } from "@/components/ui/SectionIndex";
 
 interface TimelineItem {
   id: number;
@@ -63,7 +64,8 @@ export function Timeline() {
   return (
     <section id="history" aria-labelledby="history-title" className="py-16 bg-black relative overflow-hidden">
       <div className="max-w-[1100px] mx-auto px-6 md:px-10 relative z-10">
-        <div className="text-center mb-14">
+        <div className="sec-head text-center mb-14">
+          <SectionIndex id="about" align="center" />
           <h2 id="history-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
             Experience
           </h2>
@@ -84,13 +86,13 @@ export function Timeline() {
 
           <ol className="space-y-8 md:space-y-20">
             {timelineData.map((item, index) => (
-              <li key={item.id} className={`group relative flex flex-col md:flex-row gap-6 md:gap-0 ${index % 2 === 0 ? "md:flex-row-reverse" : ""}`}>
+              <li key={item.id} className={`tl-item group relative flex flex-col md:flex-row gap-6 md:gap-0 ${index % 2 === 0 ? "md:flex-row-reverse" : ""}`}>
                 <div
-                  className="absolute left-[18px] md:left-1/2 -translate-x-1/2 w-3 h-3 bg-black border-[1.5px] border-white rounded-full z-20 mt-1.5 md:mt-0 transition-transform duration-[250ms] group-hover:scale-125"
+                  className="tl-dot absolute left-[18px] md:left-1/2 -translate-x-1/2 w-3 h-3 bg-black border-[1.5px] border-white rounded-full z-20 mt-1.5 md:mt-0"
                   aria-hidden="true"
                 />
 
-                <article className="flex-1 md:w-1/2 pl-10 md:pl-0 md:px-12">
+                <article className={`tl-card ${index % 2 === 0 ? "tl-card-r" : "tl-card-l"} flex-1 md:w-1/2 pl-10 md:pl-0 md:px-12`}>
                   <p className="text-[11px] font-mono text-zinc-400 mb-1.5 md:hidden">{item.period}</p>
                   <h3 className="text-lg md:text-xl font-bold text-white mb-1">{item.title}</h3>
                   <p className="text-zinc-400 font-medium mb-3 flex items-center gap-1.5 text-xs">
@@ -118,10 +120,10 @@ export function Timeline() {
                 {/* Date side (desktop) */}
                 <div className="hidden md:flex flex-1 md:w-1/2 justify-end md:px-12 items-start" aria-hidden="true">
                   <div className={`${index % 2 === 0 ? "text-right" : "text-left"} w-full relative`}>
-                    <div className={`text-6xl font-black text-white/[0.04] select-none absolute top-0 ${index % 2 === 0 ? "right-0" : "left-0"} -z-10 leading-none`}>
+                    <div className={`tl-watermark text-6xl font-black text-white/[0.04] select-none absolute top-0 ${index % 2 === 0 ? "right-0" : "left-0"} -z-10 leading-none`}>
                       {item.period.split(" ")[0]}
                     </div>
-                    <div className="text-[11px] font-mono text-zinc-400 mt-3 border-t border-zinc-800 pt-3 inline-block">
+                    <div className="tl-period text-[11px] font-mono text-zinc-400 mt-3 border-t border-zinc-800 pt-3 inline-block">
                       {item.period}
                     </div>
                   </div>

@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { useSlidingPill } from "@/lib/useSlidingPill";
 import { ChevronDown, Search, CornerDownRight, X } from "lucide-react";
+import { SectionIndex } from "@/components/ui/SectionIndex";
 
 const faqs = [
     {
@@ -202,7 +203,8 @@ export function FAQ() {
     return (
         <section className="py-16 bg-black relative" id="faq" aria-labelledby="faq-title">
             <div className="max-w-4xl mx-auto px-4 relative z-10">
-                <div className="text-center mb-10">
+                <div className="sec-head text-center mb-10">
+                    <SectionIndex id="faq" align="center" />
                     <h2 id="faq-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
                         Questions people ask
                     </h2>
@@ -213,7 +215,7 @@ export function FAQ() {
 
                 {/* Search: the icon swaps to a clear button while there's a query */}
                 <div className="relative mb-6 max-w-md mx-auto group/search">
-                    <span className="icon-swap absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within/search:text-white">
+                    <span className="icon-swap absolute z-10 left-3 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within/search:text-white">
                         <Search className="w-3.5 h-3.5" aria-hidden="true" data-state={searching ? "out" : "in"} />
                         <button
                             type="button"

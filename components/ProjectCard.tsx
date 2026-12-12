@@ -1,90 +1,69 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ViewTransition } from "react";
+import { ArrowRight, Github } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
-interface ProjectProps {
-  project: {
-    id: number;
-    title: string;
-    description: string;
-    tech: string[];
-    tags?: string[];
-    category?: string;
-    image: string;
-    video: string;
-    link: string;
-    github?: string;
-    stats?: { label: string; value: string }[];
-    color: string;
-  };
-  featured?: boolean;
-}
+import { ProjectMedia } from "@/components/media/ProjectMedia";
+import { TransitionLink } from "@/components/nav/TransitionLink";
+import { RollText } from "@/components/ui/RollText";
+import type { Project } from "@/lib/projects";
+import { titleVT } from "@/lib/transitions";
 
 /**
- * Project tile. Cursor-aware glare (CSS vars, no re-render), a 2px lift on
- * hover, video preview on hover or keyboard focus. Details that are revealed
- * on hover for mouse users are always visible on touch screens and whenever
- * the card has keyboard focus.
+ * Project tile. The media frame and the title are shared elements: clicking
+ * either opens the case study, and they morph into its hero and heading.
+ * Cursor-aware glare (CSS vars), a 2px lift on hover.
  */
-export function ProjectCard({ project, featured = false }: ProjectProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const play = () => {
-    const v = videoRef.current;
-    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    v.currentTime = 0;
-    v.play().catch(() => {});
-  };
-  const pause = () => videoRef.current?.pause();
+export function ProjectCard({ project, featured = false }: { project: Project; featured?: boolean }) {
+  const href = `/work/${project.slug}`;
 
   const media = (
-    <>
-      <Image
-        src={project.image}
-        alt=""
-        fill
+    <TransitionLink
+      href={href}
+      type="nav-forward"
+      className="absolute inset-0 block rounded-[inherit] focus-visible:outline-none"
+      data-cursor-label="View case"
+      tabIndex={-1}
+      aria-hidden="true"
+    >
+      <ProjectMedia
+        project={project}
+        variant={featured ? "featured" : "card"}
         sizes={featured ? "(max-width: 768px) 100vw, 550px" : "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 360px"}
-        className="object-cover transition-[transform,opacity] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] group-focus-within:scale-[1.03]"
       />
-      {project.video && (
-        <video
-          ref={videoRef}
-          src={project.video}
-          loop
-          muted
-          playsInline
-          preload="none"
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-[400ms] group-hover:opacity-100 group-focus-within:opacity-100"
-        />
-      )}
-    </>
+    </TransitionLink>
+  );
+
+  const title = (
+    <TransitionLink href={href} type="nav-forward" className="title-link">
+      <ViewTransition {...titleVT(project.slug)}>
+        <span className="inline-block">{project.title}</span>
+      </ViewTransition>
+    </TransitionLink>
   );
 
   const actions = (
     <div className="flex gap-2">
-      <a
-        href={project.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="press nudge-diag nudge inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full bg-white text-black text-xs font-semibold"
+      <TransitionLink
+        href={href}
+        type="nav-forward"
+        className="press roll-host nudge inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full bg-white text-black text-xs font-semibold"
+        data-magnetic
       >
-        View project
-        <ArrowUpRight className="nudge-icon w-3.5 h-3.5" aria-hidden="true" />
-        <span className="sr-only">: {project.title} (opens in a new tab)</span>
-      </a>
-      {project.github && project.github !== project.link && (
+        <RollText>Case study</RollText>
+        <ArrowRight className="nudge-icon w-3.5 h-3.5" aria-hidden="true" />
+        <span className="sr-only">: {project.title}</span>
+      </TransitionLink>
+      {project.github && (
         <a
           href={project.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="press inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full border border-white/15 text-white text-xs font-medium hover:border-white/30 transition-colors duration-150"
+          className="press dz-hover icon-pop inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-full border border-white/15 text-white text-xs font-medium hover:border-white/30 transition-colors duration-150"
         >
           <Github className="w-3.5 h-3.5" aria-hidden="true" />
           Source
+          <span className="sr-only">: {project.title} on GitHub (opens in a new tab)</span>
         </a>
       )}
     </div>
@@ -103,24 +82,16 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
 
   if (featured) {
     return (
-      <article
-        onPointerEnter={play}
-        onPointerLeave={pause}
-        onFocus={play}
-        onBlur={pause}
-        className="glare lift group relative grid md:grid-cols-2 rounded-3xl overflow-hidden border border-white/10 hover:border-white/20 focus-within:border-white/25 bg-zinc-950"
-      >
-        <div className="relative aspect-video md:aspect-auto md:min-h-[400px] overflow-hidden bg-zinc-900">
-          {media}
-        </div>
-        <div className="relative z-[2] p-6 md:p-10 flex flex-col gap-6 justify-between">
+      <article className="glare lift media-host project-card group relative grid md:grid-cols-[1.15fr_1fr] rounded-3xl overflow-hidden border border-white/10 hover:border-white/20 focus-within:border-white/25 bg-zinc-950 p-2 md:p-2.5 gap-2">
+        <div className="relative aspect-video md:aspect-auto md:min-h-[400px]">{media}</div>
+        <div className="relative z-[2] p-5 md:p-8 flex flex-col gap-6 justify-between">
           <div>
-            <p className="text-xs text-zinc-500 mb-3">Featured</p>
-            <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-3">{project.title}</h3>
+            <p className="text-xs text-zinc-500 mb-3 font-mono">Featured</p>
+            <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-3">{title}</h3>
             <p className="text-zinc-400 text-sm md:text-[15px] leading-relaxed mb-5 max-w-[52ch]">{project.description}</p>
-            <ul className="flex flex-wrap gap-1.5 mb-6" aria-label="Built with">
-              {project.tech.map((t) => (
-                <li key={t}>
+            <ul className="chip-row flex flex-wrap gap-1.5 mb-6" aria-label="Built with">
+              {project.tech.map((t, i) => (
+                <li key={t} style={{ "--i": i } as React.CSSProperties}>
                   <Badge className="bg-white/5 border border-white/10 text-zinc-300 text-xs px-2.5 py-1 font-medium">{t}</Badge>
                 </li>
               ))}
@@ -134,20 +105,14 @@ export function ProjectCard({ project, featured = false }: ProjectProps) {
   }
 
   return (
-    <article
-      onPointerEnter={play}
-      onPointerLeave={pause}
-      onFocus={play}
-      onBlur={pause}
-      className="glare lift group relative flex flex-col h-full rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 focus-within:border-white/25 bg-zinc-950"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden bg-zinc-900">{media}</div>
-      <div className="relative z-[2] flex flex-col gap-3 p-5 flex-1">
-        <h3 className="text-lg font-bold tracking-tight text-white">{project.title}</h3>
+    <article className="glare lift media-host project-card group relative flex flex-col h-full rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 focus-within:border-white/25 bg-zinc-950 p-1.5">
+      <div className="relative aspect-[16/10]">{media}</div>
+      <div className="relative z-[2] flex flex-col gap-3 p-4 pt-4 flex-1">
+        <h3 className="text-lg font-bold tracking-tight text-white">{title}</h3>
         <p className="text-zinc-400 text-xs leading-relaxed line-clamp-3">{project.description}</p>
-        <ul className="flex flex-wrap gap-1.5" aria-label="Built with">
-          {project.tech.slice(0, 4).map((t) => (
-            <li key={t}>
+        <ul className="chip-row flex flex-wrap gap-1.5" aria-label="Built with">
+          {project.tech.slice(0, 4).map((t, i) => (
+            <li key={t} style={{ "--i": i } as React.CSSProperties}>
               <Badge className="bg-white/5 border border-white/10 text-zinc-400 text-[11px] px-2 py-0.5 font-medium">{t}</Badge>
             </li>
           ))}

@@ -18,7 +18,6 @@ const noopSubscribe = () => () => {};
 export function LocationMap() {
   // true only in the browser; pigeon-maps needs real layout, so skip it in SSR.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const [hovered, setHovered] = useState(false);
   // Starts at the final zoom. The "arrival" is a one-time CSS scale on the
   // map frame (.map-arrive): transform only, so tiles never shift layout and
   // no React state changes per frame.
@@ -38,10 +37,8 @@ export function LocationMap() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full min-h-[110px] md:min-h-[140px] rounded-xl overflow-hidden border border-black pigeon-map-container"
+      className="relative w-full h-full min-h-[110px] md:min-h-[140px] rounded-xl overflow-hidden border border-white/[0.08] pigeon-map-container"
       style={{ isolation: 'isolate' }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
       {/* Black base behind map */}
       <div className="absolute inset-0 bg-black" />
@@ -49,7 +46,7 @@ export function LocationMap() {
       {/* Map — OSM tiles with CSS filter for dark theme */}
       {mounted && (
         // Out of flow (absolute), so the map can never change the frame's height.
-        <div className="map-arrive absolute inset-0" style={{ filter: 'invert(1) hue-rotate(200deg) brightness(0.8) contrast(1.1)' }}>
+        <div className="map-arrive map-unzoom absolute inset-0" style={{ filter: 'invert(1) hue-rotate(200deg) brightness(0.8) contrast(1.1)' }}>
           <Map
             center={CEBU}
             zoom={zoom}
@@ -81,15 +78,6 @@ export function LocationMap() {
       )}
 
 
-      {/* Cloud decoration — fades out on hover */}
-      <img
-        src="/cloud.webp"
-        alt=""
-        draggable={false}
-        className="absolute -top-10 -left-10 w-44 h-auto animate-cloud blur-[1px] select-none pointer-events-none z-10 transition-opacity duration-500"
-        style={{ opacity: hovered ? 0 : 0.18 }}
-      />
-
       {/* OpenStreetMap attribution (required by the tile usage policy) */}
       <a
         href="https://www.openstreetmap.org/copyright"
@@ -99,11 +87,6 @@ export function LocationMap() {
       >
         © OpenStreetMap
       </a>
-
-      {/* Label */}
-      <div className="absolute bottom-2.5 left-2.5 z-20">
-        <p className="text-[8px] font-mono text-white/50 uppercase tracking-[0.15em]">Cebu, PH</p>
-      </div>
 
       {/* Subtle vignette */}
       <div className="absolute inset-0 pointer-events-none z-20 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.3)_100%)]" />

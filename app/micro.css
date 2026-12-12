@@ -1,0 +1,395 @@
+/* ───────────────────────────────────────────────────────────────
+   Micro-interactions. Tokens from motion.css. Hover-in is quick,
+   hover-out is never delayed, closes are quieter than opens, and
+   every one has a reduced-motion path at the bottom.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Rolling label (components/ui/RollText.tsx) */
+.roll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+.roll > span {
+  grid-area: 1 / 1;
+  transition: transform var(--duration-medium) var(--ease-smooth-out);
+}
+.roll-b {
+  transform: translateY(110%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .roll-host:hover .roll-a {
+    transform: translateY(-110%);
+  }
+  .roll-host:hover .roll-b {
+    transform: none;
+  }
+}
+.roll-host:focus-visible .roll-a {
+  transform: translateY(-110%);
+}
+.roll-host:focus-visible .roll-b {
+  transform: none;
+}
+
+/* Section index ("02 —— Work / 07") */
+.sec-index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font: 500 11px/1 var(--font-mono);
+  color: var(--color-zinc-500);
+  font-variant-numeric: tabular-nums;
+}
+.sec-index-rule {
+  display: inline-block;
+  width: 32px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.5);
+  transform-origin: 0 50%;
+}
+
+/* Divider read-head (moved by scroll.css; hidden without it) */
+.rule-head {
+  display: none;
+  position: absolute;
+  top: 50%;
+  width: 72px;
+  height: 1px;
+  translate: -50% -50%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  box-shadow: 0 0 12px 1px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+/* Section HUD (components/SectionHUD.tsx): left gutter, wide screens only */
+.hud {
+  position: fixed;
+  left: max(20px, calc((100vw / var(--z) - 1100px) / 2 - 132px));
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 40;
+  display: none;
+  opacity: 0;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-smooth-out);
+}
+@media (min-width: 1360px) and (hover: hover) {
+  .hud {
+    display: block;
+  }
+}
+.hud[data-active="true"] {
+  opacity: 1;
+}
+.hud ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hud-tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  padding: 2px 6px 2px 2px;
+  border-radius: 6px;
+  font: 500 10px/1 var(--font-mono);
+  color: #52525b;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.hud-tick:hover,
+[data-past="true"] > .hud-tick {
+  color: #a1a1aa;
+}
+[data-on="true"] > .hud-tick {
+  color: #fff;
+}
+.hud-bar {
+  position: relative;
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.hud-fill {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+[data-past="true"] .hud-fill,
+[data-on="true"] .hud-fill {
+  transform: scaleY(1);
+}
+.hud-label {
+  font: 500 11px/1 var(--font-body);
+  color: #fff;
+  white-space: nowrap;
+  animation: baton-in var(--duration-fast) var(--ease-smooth-out) both;
+}
+@keyframes baton-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(var(--blur-small));
+  }
+}
+
+/* Mobile menu items cascade in when the menu opens */
+.menu-item {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-smooth-out);
+}
+[data-open="true"] .menu-item {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--duration-fast);
+  transition-delay: calc(var(--i, 0) * var(--duration-stagger));
+}
+
+/* Services: the icon tile kicks, the figure lifts */
+.svc-icon {
+  transition:
+    transform var(--duration-slow) var(--ease-bounce),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+.svc-stat {
+  display: inline-block;
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .svc-card:hover .svc-icon {
+    transform: rotate(-8deg) scale(1.08);
+    border-color: rgba(255, 255, 255, 0.35);
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+  .svc-card:hover .svc-stat {
+    transform: translateY(-2px);
+  }
+}
+
+/* Project cards: chips lift in a quick wave on hover-in (no delay out) */
+.chip-row li {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .chip-row li {
+    transform: translateY(-2px);
+    transition-delay: calc(min(var(--i, 0), 6) * 30ms);
+  }
+}
+.title-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--duration-fast) var(--ease-smooth-out);
+  padding-bottom: 2px;
+}
+.title-link:hover,
+.title-link:focus-visible {
+  background-size: 100% 1px;
+}
+.icon-pop svg {
+  transition: transform var(--duration-slow) var(--ease-bounce);
+}
+.icon-pop:hover svg {
+  transform: rotate(-12deg) scale(1.12);
+}
+
+/* Testimonials: card lifts, the quote mark swells */
+.quote-card {
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-smooth-out);
+}
+.quote-glyph {
+  transform-origin: 20% 30%;
+  transition:
+    transform var(--duration-slow) var(--ease-bounce),
+    color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .quote-card:hover {
+    transform: translateY(-3px);
+  }
+  .quote-card:hover .quote-glyph {
+    transform: scale(1.35) rotate(-6deg);
+    color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* Experience: hovering a role lights its date */
+.tl-period {
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.tl-item:hover .tl-period {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Hero */
+.dl-icon {
+  transition: transform var(--duration-slow) var(--ease-bounce);
+}
+.dl-host:hover .dl-icon {
+  transform: translateY(-2px) rotate(-6deg);
+}
+.kbd-key {
+  display: inline-block;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    transform var(--duration-micro) var(--ease-out),
+    box-shadow var(--duration-micro) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out);
+}
+.kbd-key[data-pressed="true"],
+button:active > .kbd-key {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Footer: tooltips, social icons, back-to-top */
+.tip {
+  position: relative;
+}
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #fff;
+  color: #000;
+  font: 600 10px/1 var(--font-mono);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px) scale(0.98);
+  transition:
+    opacity var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+.tip:hover::after,
+.tip:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: var(--duration-micro);
+}
+.social-icon {
+  transition: transform var(--duration-slow) var(--ease-bounce);
+}
+.social-btn:hover .social-icon {
+  transform: scale(1.12) rotate(-8deg);
+}
+.to-top-icon {
+  display: grid;
+  grid-template-rows: 16px 16px;
+  row-gap: 14px;
+  translate: 0 15px;
+  transition: translate var(--duration-medium) var(--ease-smooth-out);
+}
+.to-top:hover .to-top-icon,
+.to-top:focus-visible .to-top-icon {
+  translate: 0 -15px;
+}
+
+/* Contact form: invalid fields shake once and turn red */
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+.contact-form.is-shaking [data-invalid="true"] {
+  animation: shake 400ms var(--ease-in-out);
+}
+.contact-form [data-invalid="true"] {
+  border-color: rgba(251, 113, 133, 0.55) !important;
+}
+.err-in {
+  animation: rise-in var(--duration-fast) var(--ease-smooth-out) both;
+}
+
+/* Case study: back and neighbour arrows */
+.back-icon,
+.neighbour-arrow {
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
+}
+.back-link:hover .back-icon {
+  transform: translateX(-3px);
+}
+.neighbour:hover .neighbour-arrow {
+  transform: translateX(3px);
+}
+.neighbour:has(.lucide-arrow-left):hover .neighbour-arrow {
+  transform: translateX(-3px);
+}
+.neighbour {
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll > span,
+  .menu-item,
+  .svc-icon,
+  .svc-stat,
+  .chip-row li,
+  .quote-card,
+  .quote-glyph,
+  .dl-icon,
+  .social-icon,
+  .to-top-icon,
+  .back-icon,
+  .neighbour-arrow,
+  .hud-label {
+    transition: none !important;
+    animation: none !important;
+  }
+  .roll-host:hover .roll-a,
+  .roll-host:focus-visible .roll-a {
+    transform: none;
+  }
+  .roll-host:hover .roll-b,
+  .roll-host:focus-visible .roll-b {
+    transform: translateY(110%);
+  }
+  .svc-card:hover .svc-icon,
+  .svc-card:hover .svc-stat,
+  .project-card:hover .chip-row li,
+  .quote-card:hover,
+  .quote-card:hover .quote-glyph,
+  .dl-host:hover .dl-icon,
+  .social-btn:hover .social-icon {
+    transform: none;
+  }
+  .contact-form.is-shaking [data-invalid="true"] {
+    animation: none;
+  }
+}

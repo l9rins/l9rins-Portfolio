@@ -3,10 +3,12 @@
 import { ProjectCard } from "@/components/ProjectCard";
 import { projects } from "@/lib/projects";
 import { ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { startTransition, useState, ViewTransition } from "react";
 import { useSlidingPill } from "@/lib/useSlidingPill";
 import type { CSSProperties } from "react";
 import { SITE } from "@/lib/site";
+import { SectionIndex } from "@/components/ui/SectionIndex";
+import { cardVT } from "@/lib/transitions";
 
 const filters = ['All', 'Blockchain', 'AI/ML', 'Security', 'Infrastructure'];
 
@@ -23,7 +25,8 @@ export function ProjectsSection() {
       {/* Section Header + Filters */}
       <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-4">
         <div>
-          <div>
+          <div className="sec-head">
+            <SectionIndex id="work" />
             <h2 id="work-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
               Open source projects
             </h2>
@@ -54,7 +57,9 @@ export function ProjectsSection() {
             return (
                 <button
                   key={filter}
-                  onClick={() => setActiveFilter(filter)}
+                  // A transition, so the cards glide to their new places
+                  // (<ViewTransition> per card) instead of re-mounting.
+                  onClick={() => startTransition(() => setActiveFilter(filter))}
                   data-pill-key={filter}
                   aria-pressed={activeFilter === filter}
                   className={`press relative px-3 min-h-[32px] text-[11px] font-medium rounded-full transition-colors duration-150 flex items-center gap-1.5 ${activeFilter === filter
@@ -75,19 +80,26 @@ export function ProjectsSection() {
         </div>
       </div>
 
-      {/* Featured project, then the grid. Keyed by filter so the CSS
-          entrance (.rise-in, 40ms stagger) replays on every change. */}
-      <div key={activeFilter}>
+      {/* Featured project, then the grid. Each card is a view-transition
+          boundary: on a filter change, cards that stay slide to their new
+          slot, the rest fade out, newcomers fade in. */}
+      <div>
         {filteredProjects.length > 0 && (
-          <div className="rise-in mb-5">
-            <ProjectCard project={filteredProjects[0]} featured />
+          <div className="mb-5">
+            <ViewTransition key={filteredProjects[0].slug} {...cardVT(filteredProjects[0].slug)}>
+              <div className="work-card" style={{ "--i": 0 } as CSSProperties}>
+                <ProjectCard project={filteredProjects[0]} featured />
+              </div>
+            </ViewTransition>
           </div>
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredProjects.slice(1).map((project, index) => (
-            <div key={project.id} className="rise-in" style={{ "--i": index + 1 } as CSSProperties}>
-              <ProjectCard project={project} />
-            </div>
+            <ViewTransition key={project.slug} {...cardVT(project.slug)}>
+              <div className="work-card h-full" style={{ "--i": index + 1 } as CSSProperties}>
+                <ProjectCard project={project} />
+              </div>
+            </ViewTransition>
           ))}
         </div>
       </div>
@@ -105,7 +117,7 @@ export function ProjectsSection() {
           href={`${SITE.github}?tab=repositories`}
           target="_blank"
           rel="noopener noreferrer"
-          className="press nudge flex items-center gap-2 px-6 min-h-[44px] bg-zinc-900/80 border border-white/[0.08] rounded-full text-white text-xs font-medium hover:border-white/20 transition-colors duration-150"
+          className="press dz-hover nudge flex items-center gap-2 px-6 min-h-[44px] bg-zinc-900/80 border border-white/[0.08] rounded-full text-white text-xs font-medium hover:border-white/20 transition-colors duration-150"
         >
           All repositories on GitHub
           <ArrowRight className="nudge-icon w-3.5 h-3.5" aria-hidden="true" />

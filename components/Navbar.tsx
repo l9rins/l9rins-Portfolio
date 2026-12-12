@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { scrollToId } from "@/lib/scroll";
+import { navigate } from "@/lib/navigate";
 import { useSlidingPill } from "@/lib/useSlidingPill";
+import { RollText } from "@/components/ui/RollText";
+import { sectionIndex, type SectionId } from "@/lib/sections";
 
 // In page order, so the active pill always moves in the scroll direction.
 const navLinks = [
@@ -13,35 +17,47 @@ const navLinks = [
   { id: "contact", label: "Contact" },
 ];
 
-/** Which section is in the middle band of the viewport. */
-function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState("");
+/** Which section is in the middle band of the viewport (home page only). */
+function useActiveSection(ids: string[], pathname: string) {
+  const [homeActive, setHomeActive] = useState("");
   useEffect(() => {
+    if (pathname !== "/") return;
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const visible = new Map<string, boolean>();
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => visible.set(e.target.id, e.isIntersecting));
         const current = ids.find((id) => visible.get(id));
-        setActive(current ?? "");
+        setHomeActive(current ?? "");
       },
       { rootMargin: "-45% 0px -50% 0px" }
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [ids]);
-  return active;
+  }, [ids, pathname]);
+  if (pathname === "/") return homeActive;
+  // A case study belongs to "Work".
+  return pathname.startsWith("/work/") ? "work" : "";
 }
 
 const ids = navLinks.map((l) => l.id);
 
+/**
+ * Lives in the root layout, so it stays on screen (and keeps its state)
+ * through route transitions: the one piece of chrome that never re-renders
+ * the page under you. A hairline under the pill fills with scroll progress.
+ */
 export function Navbar() {
-  const active = useActiveSection(ids);
+  const pathname = usePathname();
+  const active = useActiveSection(ids, pathname);
+  const [hovered, setHovered] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const { containerRef: linksRef, pillRef } = useSlidingPill<HTMLUListElement>(active || null);
+  // Hover preview: a faint pill that slides under whatever you point at.
+  const { pillRef: ghostRef } = useSlidingPill<HTMLUListElement>(hovered && hovered !== active ? hovered : null, linksRef);
 
   useEffect(() => {
     let last = false;
@@ -83,6 +99,12 @@ export function Navbar() {
     setMobileOpen(false);
     scrollToId(id);
   };
+  // The monogram is "home": top of the page here, the home page elsewhere.
+  const home = () => {
+    setMobileOpen(false);
+    if (pathname === "/") scrollToId("top");
+    else navigate("/", "nav-back");
+  };
 
   const shell = `backdrop-blur-xl border transition-colors duration-[250ms] ${
     isScrolled ? "bg-black/70 border-white/15" : "bg-black/40 border-white/10"
@@ -90,17 +112,19 @@ export function Navbar() {
 
   return (
     <>
-      <nav aria-label="Primary" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden md:block">
-        <div className={`enter-down flex h-10 px-1.5 rounded-full items-center gap-0.5 ${shell}`}>
+      <nav aria-label="Primary" className="vt-chrome-nav fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden md:block">
+        <div className={`enter-down relative flex h-10 px-1.5 rounded-full items-center gap-0.5 overflow-hidden ${shell}`}>
           <button
-            onClick={() => scrollToId("top")}
+            onClick={home}
             className="press bg-white text-black px-4 py-1.5 rounded-full text-[11px] font-bold"
-            aria-label="Back to top"
+            aria-label={pathname === "/" ? "Back to top" : "Home"}
+            data-magnetic
           >
             MB
           </button>
 
-          <ul ref={linksRef} className="relative flex items-center gap-0.5 mx-1">
+          <ul ref={linksRef} className="relative flex items-center gap-0.5 mx-1" onPointerLeave={() => setHovered(null)}>
+            <span ref={ghostRef} className="pill bg-white/[0.08] rounded-full" aria-hidden="true" />
             <span ref={pillRef} className="pill bg-white rounded-full" aria-hidden="true" />
             {navLinks.map((link) => {
               const isActive = active === link.id;
@@ -108,6 +132,9 @@ export function Navbar() {
                 <li key={link.id}>
                   <button
                     onClick={() => go(link.id)}
+                    onPointerEnter={() => setHovered(link.id)}
+                    onFocus={() => setHovered(link.id)}
+                    onBlur={() => setHovered(null)}
                     data-pill-key={link.id}
                     aria-current={isActive ? "location" : undefined}
                     className={`press relative px-3 py-1.5 text-[11px] font-medium rounded-full transition-colors duration-150 ${
@@ -125,21 +152,25 @@ export function Navbar() {
 
           <button
             onClick={() => go("contact")}
-            className="press nudge flex items-center gap-1.5 px-4 py-1.5 mx-0.5 bg-white text-black text-[11px] font-bold rounded-full whitespace-nowrap"
+            className="press roll-host nudge flex items-center gap-1.5 px-4 py-1.5 mx-0.5 bg-white text-black text-[11px] font-bold rounded-full whitespace-nowrap"
+            data-magnetic
           >
-            Let&apos;s talk
+            <RollText>Let&apos;s talk</RollText>
             <ArrowRight className="nudge-icon w-3 h-3" aria-hidden="true" />
           </button>
+
+          {/* Page progress: a hairline along the bottom edge (CSS scroll timeline). */}
+          <span className="scroll-progress" aria-hidden="true" />
         </div>
       </nav>
 
       {/* Mobile */}
-      <div className="md:hidden fixed top-3 left-3 right-3 z-50">
-        <div className={`flex items-center justify-between h-12 pl-2 pr-1 rounded-xl ${shell}`}>
+      <div className="vt-chrome-nav-m md:hidden fixed top-3 left-3 right-3 z-50">
+        <div className={`relative flex items-center justify-between h-12 pl-2 pr-1 rounded-xl overflow-hidden ${shell}`}>
           <button
-            onClick={() => scrollToId("top")}
+            onClick={home}
             className="press bg-white text-black px-3 py-1.5 rounded-full text-[11px] font-bold min-h-[32px]"
-            aria-label="Back to top"
+            aria-label={pathname === "/" ? "Back to top" : "Home"}
           >
             MB
           </button>
@@ -156,6 +187,7 @@ export function Navbar() {
               <X className="w-4 h-4" data-state={mobileOpen ? "in" : "out"} />
             </span>
           </button>
+          <span className="scroll-progress" aria-hidden="true" />
         </div>
 
         <div
@@ -165,23 +197,24 @@ export function Navbar() {
           inert={!mobileOpen}
           className="pop-surface mt-2 bg-zinc-950/95 backdrop-blur-xl border border-white/[0.08] rounded-xl p-2 shadow-2xl"
         >
-              <nav aria-label="Mobile">
-                <ul className="flex flex-col gap-0.5">
-                  {navLinks.map((link) => (
-                    <li key={link.id}>
-                      <button
-                        onClick={() => go(link.id)}
-                        aria-current={active === link.id ? "location" : undefined}
-                        className={`press w-full text-left px-3 py-3 rounded-lg text-sm font-medium transition-colors duration-150 ${
-                          active === link.id ? "bg-white text-black" : "text-zinc-300 hover:text-white hover:bg-white/5"
-                        }`}
-                      >
-                        {link.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+          <nav aria-label="Mobile">
+            <ul className="flex flex-col gap-0.5">
+              {navLinks.map((link, i) => (
+                <li key={link.id} className="menu-item" style={{ "--i": i } as React.CSSProperties}>
+                  <button
+                    onClick={() => go(link.id)}
+                    aria-current={active === link.id ? "location" : undefined}
+                    className={`press w-full text-left px-3 py-3 rounded-lg text-sm font-medium transition-colors duration-150 flex items-center justify-between ${
+                      active === link.id ? "bg-white text-black" : "text-zinc-300 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    {link.label}
+                    <span className="font-mono text-[10px] opacity-50" aria-hidden="true">{sectionIndex(link.id as SectionId).n}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
     </>

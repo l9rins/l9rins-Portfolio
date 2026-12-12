@@ -77,21 +77,19 @@ export function StatsCounter({ value, suffix = "", prefix = "", label, icon, dur
     }, [value, duration, delay]);
 
     return (
-        <div ref={ref} className={`stat text-center ${className}`}>
-            {icon && (
-                <div className="flex justify-center mb-2 text-zinc-500" aria-hidden="true">
-                    {icon}
-                </div>
-            )}
+        <div ref={ref} className={`stat ${className}`}>
             <div className="relative inline-block overflow-hidden">
-                <div className="grid text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight tabular-nums" aria-hidden="true">
+                <div className="grid text-3xl md:text-4xl lg:text-[44px] font-bold text-white tracking-tight tabular-nums leading-none" aria-hidden="true">
                     <span className="invisible col-start-1 row-start-1">{prefix}{finalText}{suffix}</span>
                     <span className="col-start-1 row-start-1">{prefix}<span ref={numRef}>0</span>{suffix}</span>
                 </div>
                 <span className="sr-only">{prefix}{finalText}{suffix}</span>
                 <span className="stat-shimmer" aria-hidden="true" />
             </div>
-            <div className="text-[11px] md:text-xs text-zinc-400 mt-2 font-medium">{label}</div>
+            <div className="flex items-center gap-1.5 text-[11px] md:text-xs text-zinc-400 mt-3 font-medium">
+                {icon && <span className="text-zinc-500 shrink-0" aria-hidden="true">{icon}</span>}
+                {label}
+            </div>
         </div>
     );
 }
@@ -104,11 +102,19 @@ interface StatItem {
     icon?: ReactNode;
 }
 
+/**
+ * Four instruments on the hero grid: left-aligned readouts, an index in the
+ * corner, and dotted (dither-step) dividers between cells rather than
+ * centred numbers floating in a wide band.
+ */
 export function StatsBar({ stats, className = "" }: { stats: StatItem[]; className?: string }) {
     return (
-        <div className={`flex flex-wrap items-center justify-center gap-8 md:gap-16 py-8 px-6 ${className}`}>
+        <div className={`stats-grid grid grid-cols-2 md:grid-cols-4 ${className}`}>
             {stats.map((stat, i) => (
-                <div key={i} className="tile-in relative" style={{ "--i": i + 5 } as CSSProperties}>
+                <div key={i} className="stats-cell tile-in relative px-5 md:px-6 py-6 md:py-7" style={{ "--i": i + 5 } as CSSProperties}>
+                    <span className="absolute top-3 right-3 font-mono text-[9px] text-zinc-600 tabular-nums" aria-hidden="true">
+                        {String(i + 1).padStart(2, "0")}
+                    </span>
                     <StatsCounter
                         value={stat.value}
                         suffix={stat.suffix}
@@ -117,9 +123,6 @@ export function StatsBar({ stats, className = "" }: { stats: StatItem[]; classNa
                         icon={stat.icon}
                         delay={0.4 + i * 0.04}
                     />
-                    {i < stats.length - 1 && (
-                        <div className="hidden md:block absolute right-[-2rem] top-1/2 -translate-y-1/2 w-px h-12 bg-gradient-to-b from-transparent via-white/10 to-transparent" aria-hidden="true" />
-                    )}
                 </div>
             ))}
         </div>

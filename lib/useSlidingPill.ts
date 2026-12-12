@@ -1,15 +1,19 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
  * A highlight pill that slides between options (transitions-dev "tabs
  * sliding"), without a motion library. Mark each option with
  * data-pill-key; the pill is moved with transform + width (250ms).
  * The first placement, and any placement while hidden, is instant.
+ *
+ * Pass `sharedContainer` to run a second pill (e.g. a hover preview) inside
+ * the same container as another one.
  */
-export function useSlidingPill<T extends HTMLElement>(activeKey: string | null) {
-  const containerRef = useRef<T>(null);
+export function useSlidingPill<T extends HTMLElement>(activeKey: string | null, sharedContainer?: RefObject<T | null>) {
+  const ownContainer = useRef<T>(null);
+  const containerRef = sharedContainer ?? ownContainer;
   const pillRef = useRef<HTMLSpanElement>(null);
   const shown = useRef(false);
 
@@ -42,7 +46,7 @@ export function useSlidingPill<T extends HTMLElement>(activeKey: string | null) 
     const ro = new ResizeObserver(() => place(false));
     ro.observe(container);
     return () => ro.disconnect();
-  }, [activeKey]);
+  }, [activeKey, containerRef]);
 
-  return { containerRef, pillRef };
+  return { containerRef: ownContainer, pillRef };
 }

@@ -11,7 +11,21 @@ import { backdrop, surface } from "@/lib/motion";
 
 type Phase = "ask" | "thinking" | "answer" | "recon" | "punchline";
 
-const TIMING = { think: 1100, recon: 1000, line: 850, lesson: 1600, answer: 700 };
+const TIMING = { think: 1100, recon: 1000, line: 1250, turn: 1400, lesson: 4200, answer: 700 };
+
+/** The lesson at the end of the recon bit: what leaked, and the fix. */
+const LESSONS = [
+  { what: "Your IP gives away your city.", fix: "A VPN (or iCloud Private Relay in Safari) hides it from the sites you visit." },
+  {
+    what: "Your graphics card, screen, browser and time zone add up to a fingerprint",
+    fix: "that can follow you from site to site without a single cookie. Brave, Firefox and Safari all have fingerprinting protection built in; check that it is on.",
+  },
+  { what: "Most of that tracking runs in third-party scripts.", fix: "A content blocker such as uBlock Origin stops most of them before they load." },
+  {
+    what: "Any site can also watch what you do on it",
+    fix: "(how long you stay, what you scroll past, what you hover). A private window doesn't stop that; it only forgets afterwards. Assume you're seen, and click accordingly.",
+  },
+];
 
 async function whoAmI(): Promise<WhoAmI | null> {
   try {
@@ -27,9 +41,11 @@ async function whoAmI(): Promise<WhoAmI | null> {
 
 /**
  * Ask Mark. Questions about Mark get a real answer from lib/ask/answers.
- * Anything else gets a fake "thinking" beat, then a readout of what the
- * visitor's browser and the edge network already know about them
- * (Vercel request headers + navigator), then the punchline: search it.
+ * Anything else gets a fake "thinking" beat, then a menacing (and very
+ * specific) readout of what the visitor's browser and the edge network
+ * already know about them (Vercel request headers + navigator), each line
+ * with a quip about that exact value. Then the turn: it was a bit, here is
+ * how to leak less. Then the punchline: search it yourself.
  * Nothing typed here is sent anywhere; only /api/whoami is called.
  */
 export function AskMark({ onClose }: { onClose: () => void }) {
@@ -129,19 +145,20 @@ export function AskMark({ onClose }: { onClose: () => void }) {
 
     const who = whoAmI();
     if (!(await sleep(TIMING.think, id))) return;
-    setStatus("Running recon on you…");
+    setStatus("That's not about Mark. Hold still…");
     if (!(await sleep(TIMING.recon, id))) return;
-    const readout = buildReadout(await who);
+    const readout = await buildReadout(await who);
     if (seq.current !== id) return;
 
     setLines(readout);
-    setStatus("Before I answer: here's what your browser told this site the moment you arrived.");
+    setStatus("Wrong kind of question. Let's talk about you instead.");
     setPhase("recon");
     for (let i = 1; i <= readout.length; i++) {
       setShown(i);
       if (!(await sleep(TIMING.line, id))) return;
     }
     setShown(readout.length);
+    if (!(await sleep(TIMING.turn, id))) return;
     setLesson(true);
     if (!(await sleep(TIMING.lesson, id))) return;
     setPhase("punchline");
@@ -216,7 +233,7 @@ export function AskMark({ onClose }: { onClose: () => void }) {
             {phase === "ask" ? (
               <form onSubmit={onSubmit}>
                 <h2 id="ask-title" className="text-zinc-400 text-sm mb-3">
-                  What do you want to ask?
+                  Ask about my work, my stack or whether I&apos;m free. <span className="text-zinc-600">Anything else, at your own risk.</span>
                 </h2>
                 <input
                   ref={inputRef}
@@ -226,7 +243,7 @@ export function AskMark({ onClose }: { onClose: () => void }) {
                   autoComplete="off"
                   spellCheck={false}
                   aria-label="Your question"
-                  placeholder="Type a question and press Enter"
+                  placeholder="Go on. Ask me something."
                   className="w-full bg-transparent text-2xl md:text-4xl font-semibold tracking-tight text-white placeholder:text-zinc-700 caret-white outline-none border-b border-white/10 focus:border-white/40 pb-3 transition-colors duration-150"
                 />
                 <div className="mt-5 flex flex-wrap gap-2" aria-label="Suggestions">
@@ -260,16 +277,34 @@ export function AskMark({ onClose }: { onClose: () => void }) {
                     {lines.slice(0, shown).map((l) => (
                       <li key={l.tag} className="rise-in flex gap-3">
                         <span className="text-zinc-500 w-[78px] shrink-0">[{l.tag}]</span>
-                        <span className="text-white break-words min-w-0">{l.text}</span>
+                        <span className="min-w-0">
+                          <span className="block text-white break-words">{l.text}</span>
+                          {l.aside && <span className="ask-aside block font-sans text-[13px] text-zinc-400 mt-0.5">{l.aside}</span>}
+                        </span>
                       </li>
                     ))}
                   </ol>
                 )}
 
+                {/* The turn: the menace was a bit. What's left is the lesson. */}
                 {lesson && (
-                  <p className="rise-in text-zinc-300 text-sm leading-relaxed mb-8 max-w-[58ch]">
-                    None of that needed your permission. Every site you open gets the same list, so be choosy about what you click and who you trust.
-                  </p>
+                  <div className="rise-in mb-8 max-w-[60ch] border-l border-white/15 pl-4">
+                    <p className="text-white font-semibold mb-1.5">Relax. The scary part was a bit.</p>
+                    <p className="text-zinc-300 text-sm leading-relaxed mb-4">
+                      Nothing you typed left this page, and none of this was saved. I didn&apos;t hack anything either: every site you open
+                      gets this exact list, without asking. Here&apos;s how to hand over less:
+                    </p>
+                    <ol className="space-y-2.5 text-sm text-zinc-300 leading-relaxed">
+                      {LESSONS.map((l, i) => (
+                        <li key={i} className="flex gap-3">
+                          <span className="font-mono text-[11px] text-zinc-500 pt-0.5 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                          <span>
+                            <span className="text-white">{l.what}</span> {l.fix}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 )}
 
                 {phase === "answer" && answer && (

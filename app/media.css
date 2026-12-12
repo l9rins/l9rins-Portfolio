@@ -1,0 +1,432 @@
+/* ───────────────────────────────────────────────────────────────
+   Media showcase: project media framed like a monitor feed.
+   Monochrome at rest (the site's palette); colour develops in when
+   you hover/focus the project, while its video rolls, and for good
+   when you arrive on its case study.
+   ─────────────────────────────────────────────────────────────── */
+.media-frame {
+  position: relative;
+  height: 100%;
+  min-height: inherit;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0b0b0c;
+  isolation: isolate;
+}
+.media-frame-featured {
+  border-radius: 20px;
+}
+.media-frame-hero {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+.media-frame-hero:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.media-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: #0b0b0c;
+}
+/* Taller than the frame, so the scroll parallax never shows an edge. */
+.media-parallax,
+.media-develop {
+  position: absolute;
+  inset: -6% 0;
+}
+.media-develop {
+  inset: 0;
+}
+
+.media-img {
+  filter: grayscale(1) contrast(1.04);
+  transition:
+    filter 700ms var(--ease-smooth-out),
+    transform 600ms var(--ease-smooth-out);
+}
+.media-host:hover .media-img,
+.media-host:focus-within .media-img,
+.media-frame[data-playing="true"] .media-img {
+  filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .media-host:hover .media-img {
+    transform: scale(1.035);
+  }
+}
+/* Grid reels: the cover is the resting state; the video crossfades over it
+   only while it is rolling (a layered crossfade, never a snap). */
+.media-video {
+  opacity: 0;
+  transition:
+    opacity 420ms var(--ease-smooth-out),
+    filter 700ms var(--ease-smooth-out),
+    transform 600ms var(--ease-smooth-out);
+}
+.media-frame[data-playing="true"] .media-video {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-video {
+    transition: none;
+  }
+}
+/* Case-study hero: develops from monochrome to colour as you arrive. */
+@keyframes develop {
+  from {
+    filter: grayscale(1) contrast(1.04) brightness(0.9);
+  }
+  to {
+    filter: none;
+  }
+}
+.media-develop .media-img {
+  filter: none;
+  animation: develop 1100ms var(--ease-smooth-out) 260ms both;
+}
+
+/* HUD overlay */
+.media-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+.media-hud::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Light touch: the captions carry their own backing, and heavier shading
+     turned bright footage (the KapwaFi reel) grey at the edges. */
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.18), transparent 14%, transparent 88%, rgba(0, 0, 0, 0.12));
+  z-index: -1;
+}
+.media-reg {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid rgba(255, 255, 255, 0.6);
+  transition:
+    transform var(--duration-fast) var(--ease-smooth-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.media-reg-tl {
+  top: 10px;
+  left: 10px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.media-reg-tr {
+  top: 10px;
+  right: 10px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.media-reg-bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.media-reg-br {
+  bottom: 10px;
+  right: 10px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+/* On hover the registration marks open outward: the frame "acquires" focus,
+   echoing the cursor's lock. */
+.media-host:hover .media-reg,
+.media-host:focus-within .media-reg {
+  border-color: #fff;
+}
+.media-host:hover .media-reg-tl,
+.media-host:focus-within .media-reg-tl {
+  transform: translate(-4px, -4px);
+}
+.media-host:hover .media-reg-tr,
+.media-host:focus-within .media-reg-tr {
+  transform: translate(4px, -4px);
+}
+.media-host:hover .media-reg-bl,
+.media-host:focus-within .media-reg-bl {
+  transform: translate(-4px, 4px);
+}
+.media-host:hover .media-reg-br,
+.media-host:focus-within .media-reg-br {
+  transform: translate(4px, 4px);
+}
+.media-cap {
+  position: absolute;
+  top: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.media-cap-tl {
+  left: 28px;
+}
+.media-cap-tr {
+  right: 28px;
+}
+.media-rec {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #52525b;
+}
+/* Blinks only while the video is actually playing (live state, not decor). */
+.media-rec[data-on="true"] {
+  background: #ef4444;
+  animation: rec-blink 1.2s steps(2, jump-none) infinite;
+}
+@keyframes rec-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (max-width: 420px) {
+  .media-frame:not(.media-frame-hero) .media-cap-tr,
+  .media-frame-hero .media-cap-tl {
+    display: none;
+  }
+}
+
+/* ── Case-study player ─────────────────────────────────────────── */
+.player {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    translate var(--duration-fast) var(--ease-smooth-out);
+}
+.media-frame-hero:hover .player,
+.media-frame-hero:focus-within .player,
+.media-frame-hero[data-playing="false"] .player {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (hover: none) {
+  .player {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.player-btn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+.player-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.player-track {
+  position: relative;
+  flex: 1;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+}
+.player-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.player-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: #fff;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+}
+.player-track::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--p, 0) * 100%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  translate: -50% 0;
+  scale: 0;
+  transition: scale var(--duration-quick) var(--ease-smooth-out);
+  pointer-events: none;
+}
+.player-track:hover::after,
+.player-track:focus-within::after {
+  scale: 1;
+}
+.player-track:focus-within {
+  box-shadow: var(--focus-ring);
+}
+.player-tick {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.55);
+  translate: 0 -50%;
+}
+.player-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Chapters filmstrip */
+.filmstrip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.filmstrip-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0b0b0c;
+  opacity: 0.5;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.filmstrip-btn:hover {
+  opacity: 0.9;
+}
+.filmstrip-btn[data-active="true"] {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.7);
+}
+.filmstrip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter var(--duration-slow) var(--ease-smooth-out);
+}
+.filmstrip-btn:hover .filmstrip-img,
+.filmstrip-btn[data-active="true"] .filmstrip-img {
+  filter: none;
+}
+.filmstrip-t {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  font: 500 9px/1 var(--font-mono);
+  color: #fff;
+}
+@media (max-width: 480px) {
+  .filmstrip {
+    gap: 4px;
+  }
+  .filmstrip-t {
+    display: none;
+  }
+}
+
+/* ── Case-study facts ──────────────────────────────────────────── */
+.facts {
+  display: grid;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: padding var(--duration-fast) var(--ease-smooth-out);
+}
+.fact dt {
+  font: 500 11px/1.4 var(--font-mono);
+  color: var(--color-zinc-500);
+}
+.fact dd {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  text-align: right;
+}
+.fact:hover {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.lang-bar {
+  display: flex;
+  height: 8px;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.lang-seg {
+  flex: var(--w) 0 0;
+  min-width: 3px;
+  transform-origin: 0 50%;
+  background: rgba(255, 255, 255, calc(0.92 - var(--i, 0) * 0.22));
+}
+.lang-key {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, calc(0.92 - var(--i, 0) * 0.22));
+}
+
+.signal-field-case {
+  height: 900px;
+  opacity: 0.08;
+}

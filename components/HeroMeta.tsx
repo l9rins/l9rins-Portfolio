@@ -3,6 +3,15 @@
 import { useEffect, useRef } from "react";
 import { CopyEmail } from "@/components/CopyEmail";
 import { useLocalTime } from "@/lib/useLocalTime";
+import { pageZoom } from "@/lib/zoom";
+
+const TICKS = (a: number, b: number, c: number) =>
+  [
+    `repeating-linear-gradient(to right, rgba(255,255,255,${a}) 0 1px, transparent 1px 100px)`,
+    `repeating-linear-gradient(to right, rgba(255,255,255,${b}) 0 1px, transparent 1px 50px)`,
+    `repeating-linear-gradient(to right, rgba(255,255,255,${c}) 0 1px, transparent 1px 10px)`,
+  ].join(",");
+const TICK_SIZE = { backgroundSize: "100% 10px, 100% 6px, 100% 4px", backgroundRepeat: "no-repeat" } as const;
 
 const LABELS = Array.from({ length: 16 }, (_, i) => i * 100); // 0 … 1500
 
@@ -57,13 +66,17 @@ function PixelRuler() {
     const paint = () => {
       frame = 0;
       const rect = ruler.getBoundingClientRect();
-      const local = Math.round(x - rect.left);
-      if (local < 0 || local > rect.width) {
+      const z = pageZoom(); // screen px -> layout px (the ruler measures layout px)
+      const local = Math.round((x - rect.left) / z);
+      if (local < 0 || local > rect.width / z) {
         marker.style.opacity = "0";
+        ruler.dataset.lens = "off";
         return;
       }
       marker.style.opacity = "1";
       marker.style.transform = `translate3d(${local}px,0,0)`;
+      ruler.style.setProperty("--rx", `${local}px`);
+      ruler.dataset.lens = "on";
       readout.textContent = String(local);
     };
 
@@ -74,6 +87,7 @@ function PixelRuler() {
     };
     const onLeave = () => {
       marker.style.opacity = "0";
+      ruler.dataset.lens = "off";
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -89,22 +103,15 @@ function PixelRuler() {
   return (
     <div
       ref={rulerRef}
-      className="relative hidden md:block h-5 overflow-hidden select-none"
+      className="hero-ruler relative hidden md:block h-5 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* 10px ticks, 50px ticks, 100px ticks */}
-      <div
-        className="absolute inset-x-0 top-0 h-full"
-        style={{
-          backgroundImage: [
-            "repeating-linear-gradient(to right, rgba(255,255,255,.28) 0 1px, transparent 1px 100px)",
-            "repeating-linear-gradient(to right, rgba(255,255,255,.16) 0 1px, transparent 1px 50px)",
-            "repeating-linear-gradient(to right, rgba(255,255,255,.10) 0 1px, transparent 1px 10px)",
-          ].join(","),
-          backgroundSize: "100% 10px, 100% 6px, 100% 4px",
-          backgroundRepeat: "no-repeat",
-        }}
-      />
+      {/* 10px ticks, 50px ticks, 100px ticks. Drawn in once on load by a
+          read-head (app/hero.css); a brighter copy is lensed around the
+          pointer so the scale "magnifies" where you are. */}
+      <div className="ruler-ticks absolute inset-x-0 top-0 h-full" style={{ backgroundImage: TICKS(0.28, 0.16, 0.1), ...TICK_SIZE }} />
+      <div className="ruler-lens absolute inset-x-0 top-0 h-full" style={{ backgroundImage: TICKS(0.9, 0.7, 0.55), ...TICK_SIZE }} />
+      <span className="ruler-head" />
       {LABELS.map((n) => (
         <span
           key={n}

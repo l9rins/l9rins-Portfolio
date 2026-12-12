@@ -20,6 +20,7 @@ export function CopyEmail({ className = "", showIcon = true }: { className?: str
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(SITE.email);
+      window.dispatchEvent(new Event("mark:email-copied")); // Ask Mark's recon bit notices
       setCopied(true);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1800);

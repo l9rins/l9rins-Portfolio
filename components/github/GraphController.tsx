@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { pageZoom } from "@/lib/zoom";
 
 /**
  * Interaction layer for the server-rendered contribution grid. One set of
@@ -8,16 +9,20 @@ import { useEffect, useRef, type ReactNode } from "react";
  *   hover (80ms intent delay) and click/tap show the tooltip;
  *   roving tabindex: arrows move by day (up/down) and week (left/right),
  *   Home/End jump to the first/last day, Esc hides the tooltip.
- * The tooltip is moved with transform; it flips below the cell when there's
- * no room above it inside the scroll area.
+ * The tooltip lives outside the horizontal scroller (so it is never clipped
+ * by it and never makes it scroll vertically). It is placed above the cell
+ * in the wrapper's coordinates, and below only when the viewport has no room
+ * above. Moved with transform.
  */
 export function GraphController({ children }: { children: ReactNode }) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const scroller = scrollRef.current;
-    if (!scroller) return;
-    const tip = scroller.querySelector<HTMLElement>(".gh-tip");
+    const wrap = wrapRef.current;
+    if (!scroller || !wrap) return;
+    const tip = wrap.querySelector<HTMLElement>(".gh-tip");
     const grid = scroller.querySelector<HTMLElement>(".gh-grid");
     if (!tip || !grid) return;
     const tipDate = tip.querySelector<HTMLElement>(".gh-tip-date")!;
@@ -39,10 +44,14 @@ export function GraphController({ children }: { children: ReactNode }) {
       tipCount.textContent = cell.dataset.count ?? "";
       tipRepos.textContent = cell.dataset.repos ? `New repo: ${cell.dataset.repos}` : "";
       tipRepos.hidden = !cell.dataset.repos;
-      const x = cell.offsetLeft + cell.offsetWidth / 2 - tip.offsetWidth / 2;
-      const left = Math.max(scroller.scrollLeft + 4, Math.min(scroller.scrollLeft + scroller.clientWidth - tip.offsetWidth - 4, x));
-      const above = cell.offsetTop - tip.offsetHeight - 8;
-      const top = above >= 0 ? above : cell.offsetTop + cell.offsetHeight + 8;
+      // rects are screen pixels; the tooltip is positioned in layout pixels
+      const z = pageZoom();
+      const wr = wrap.getBoundingClientRect();
+      const cr = cell.getBoundingClientRect();
+      const x = (cr.left - wr.left + cr.width / 2) / z - tip.offsetWidth / 2;
+      const left = Math.max(0, Math.min(wrap.clientWidth - tip.offsetWidth, x));
+      const roomAbove = cr.top - (tip.offsetHeight + 10) * z > 72 * z; // clear of the fixed nav
+      const top = roomAbove ? (cr.top - wr.top) / z - tip.offsetHeight - 8 : (cr.bottom - wr.top) / z + 8;
       tip.style.setProperty("--tx", `${left}px`);
       tip.style.setProperty("--ty", `${top}px`);
       tip.dataset.visible = "true";
@@ -100,6 +109,14 @@ export function GraphController({ children }: { children: ReactNode }) {
       e.preventDefault();
       if (next) focusCell(next);
     };
+    const onScroll = () => {
+      if (!grid.contains(document.activeElement)) hide();
+      else {
+        const focused = document.activeElement as HTMLElement;
+        if (focused.classList.contains("gh-cell")) show(focused);
+      }
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
     grid.addEventListener("pointerover", onOver);
     grid.addEventListener("pointerleave", onLeave);
     grid.addEventListener("click", onClick);
@@ -108,6 +125,7 @@ export function GraphController({ children }: { children: ReactNode }) {
     grid.addEventListener("keydown", onKey);
     return () => {
       clearTimeout(hoverTimer);
+      scroller.removeEventListener("scroll", onScroll);
       grid.removeEventListener("pointerover", onOver);
       grid.removeEventListener("pointerleave", onLeave);
       grid.removeEventListener("click", onClick);
@@ -118,8 +136,17 @@ export function GraphController({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={scrollRef} className="relative overflow-x-auto overscroll-x-contain pb-1" data-lenis-prevent>
-      {children}
+    <div ref={wrapRef} className="relative">
+      <div ref={scrollRef} className="gh-scroll relative overflow-x-auto overflow-y-hidden overscroll-x-contain py-1" data-lenis-prevent>
+        {children}
+      </div>
+      {/* Tooltip shell; filled and moved above. Decorative: each cell's
+          aria-label carries the same text. */}
+      <div className="gh-tip" data-visible="false" aria-hidden="true">
+        <p className="gh-tip-date text-white font-semibold" />
+        <p className="gh-tip-count text-zinc-300" />
+        <p className="gh-tip-repos text-emerald-300" />
+      </div>
     </div>
   );
 }

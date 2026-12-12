@@ -9,7 +9,7 @@ interface TechIcon {
 
 const techStack: TechIcon[] = [
   { name: "React", icon: <Atom className="w-3.5 h-3.5" />, color: "#61DAFB" },
-  { name: "Next.js", icon: <Zap className="w-3.5 h-3.5" />, color: "#000000" },
+  { name: "Next.js", icon: <Zap className="w-3.5 h-3.5" />, color: "#FFFFFF" },
   { name: "TypeScript", icon: <Code className="w-3.5 h-3.5" />, color: "#3178C6" },
   { name: "Tailwind", icon: <Palette className="w-3.5 h-3.5" />, color: "#06B6D4" },
   { name: "Node.js", icon: <Server className="w-3.5 h-3.5" />, color: "#339933" },
@@ -26,6 +26,8 @@ const techStack: TechIcon[] = [
   { name: "AI/ML", icon: <Brain className="w-3.5 h-3.5" />, color: "#D97757" },
 ];
 
+export const TECH_COUNT = techStack.length;
+
 export function TechMarquee() {
   // Two copies make the loop seamless; the copy is hidden from screen readers.
   // Pure CSS (.marquee): runs on the compositor, pauses on hover, and stops
@@ -38,13 +40,13 @@ export function TechMarquee() {
             {techStack.map((tech) => (
               <li
                 key={tech.name}
-                className="group/chip flex-shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.08] transition-colors duration-150"
+                className="tech-chip group/chip flex-shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.09] hover:bg-white/[0.1] hover:border-white/20 transition-colors duration-150"
                 style={{ "--brand": tech.color } as CSSProperties}
               >
                 <span className="text-zinc-400 transition-[color,transform] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/chip:text-[var(--brand)] group-hover/chip:rotate-[360deg]" aria-hidden="true">
                   {tech.icon}
                 </span>
-                <span className="text-[11px] font-medium whitespace-nowrap text-zinc-400 group-hover/chip:text-white transition-colors duration-150">
+                <span className="text-[11px] font-medium whitespace-nowrap text-zinc-200 group-hover/chip:text-white transition-colors duration-150">
                   {tech.name}
                 </span>
               </li>

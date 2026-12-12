@@ -55,7 +55,7 @@ export function CommandMenu() {
       <button
         type="button"
         onClick={show}
-        className="enter-up press fixed bottom-6 right-6 hidden md:flex items-center gap-3 pl-4 pr-2 py-2 bg-zinc-900/70 border border-white/10 rounded-full text-xs text-zinc-400 backdrop-blur-xl hover:text-white hover:border-white/20 transition-colors duration-150 z-50"
+        className="vt-chrome-cmd dz-hover enter-up press fixed bottom-6 right-6 hidden md:flex items-center gap-3 pl-4 pr-2 py-2 bg-zinc-900/70 border border-white/10 rounded-full text-xs text-zinc-400 backdrop-blur-xl hover:text-white hover:border-white/20 transition-colors duration-150 z-50"
         aria-label="Open command menu"
         aria-keyshortcuts="Control+K Meta+K"
       >

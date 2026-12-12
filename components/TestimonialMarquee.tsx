@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { SectionIndex } from '@/components/ui/SectionIndex';
 
 interface Testimonial {
     quote: string;
@@ -59,9 +60,9 @@ function StarRating({ count = 5 }: { count?: number }) {
 
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
     return (
-        <figure className="flex-shrink-0 w-[280px] md:w-[260px] mx-2 rounded-xl border border-white/[0.06] bg-white/[0.015] hover:border-white/[0.12] hover:bg-white/[0.03] transition-colors duration-[250ms] relative overflow-hidden p-4 md:p-3.5">
+        <figure className="quote-card flex-shrink-0 w-[280px] md:w-[260px] mx-2 rounded-xl border border-white/[0.06] bg-white/[0.015] hover:border-white/[0.12] hover:bg-white/[0.03] transition-colors duration-[250ms] relative overflow-hidden p-4 md:p-3.5">
             <span
-                className="absolute -top-4 -left-2 text-[80px] md:text-[70px] font-serif leading-none text-white/[0.04] pointer-events-none select-none z-0"
+                className="quote-glyph absolute -top-4 -left-2 text-[80px] md:text-[70px] font-serif leading-none text-white/[0.04] pointer-events-none select-none z-0"
                 aria-hidden="true"
             >
                 &ldquo;
@@ -90,7 +91,8 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 export function TestimonialMarquee() {
     return (
         <section className="relative py-12 overflow-hidden" aria-labelledby="testimonials-title">
-            <div className="text-center mb-8">
+            <div className="sec-head text-center mb-8">
+                <SectionIndex id="testimonials" align="center" />
                 <h2 id="testimonials-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
                     What people say
                 </h2>
@@ -99,7 +101,7 @@ export function TestimonialMarquee() {
                 </p>
             </div>
 
-            <div className="marquee-mask marquee-scroll relative">
+            <div className="marquee-mask marquee-scroll relative quote-drift">
                 <div className="marquee flex w-max" style={{ "--marquee-duration": "60s" } as CSSProperties}>
                     {[0, 1].map((copy) => (
                         <div key={copy} className="flex" aria-hidden={copy === 1 ? true : undefined}>

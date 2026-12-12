@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SmoothScroll from "@/components/SmoothScroll";
+import { SiteChrome } from "@/components/SiteChrome";
 import { SITE, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
@@ -25,8 +26,11 @@ export const metadata: Metadata = {
   applicationName: SITE.name,
   authors: [{ name: SITE.name, url: SITE_URL }],
   creator: SITE.name,
+  // Mark's face, cropped from public/profile/1.png and kept monochrome like
+  // the site's photos. app/favicon.ico (16/32/48) is picked up automatically.
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/icon.png", type: "image/png", sizes: "256x256" }],
+    apple: "/apple-touch-icon.png",
   },
   alternates: {
     canonical: "/",
@@ -95,6 +99,7 @@ export default function RootLayout({
             >
               Skip to content
             </a>
+            <SiteChrome />
             <main id="main">{children}</main>
           </SmoothScroll>
         </ThemeProvider>

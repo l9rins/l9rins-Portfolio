@@ -1,0 +1,238 @@
+/* ───────────────────────────────────────────────────────────────
+   Page transitions (View Transitions API, driven by React's
+   <ViewTransition>; presets in lib/transitions.ts).
+
+   The idea: one continuous surface. The nav, cursor and command menu
+   live outside every boundary and never move. Project media and titles
+   are shared elements that physically travel between pages. Only the
+   page content around them changes, and it moves in the direction you
+   travelled: deeper into a case study, back out to the grid, or
+   sideways to the next/previous project.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Unnamed content (body background, the fixed chrome) doesn't animate. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The chrome is captured on its own and drawn above the pages, so it
+   stays visible (and still) while page content moves underneath. Named
+   only while a transition runs: a view-transition-name also isolates
+   backdrop-filter, which would flatten the nav's frosted glass. */
+:root:active-view-transition .vt-chrome-nav {
+  view-transition-name: site-nav;
+}
+:root:active-view-transition .vt-chrome-nav-m {
+  view-transition-name: site-nav-m;
+}
+:root:active-view-transition .vt-chrome-cmd {
+  view-transition-name: site-cmd;
+}
+::view-transition-group(site-nav),
+::view-transition-group(site-nav-m),
+::view-transition-group(site-cmd) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(site-nav),
+::view-transition-old(site-nav-m),
+::view-transition-old(site-cmd) {
+  display: none;
+}
+::view-transition-new(site-nav),
+::view-transition-new(site-nav-m),
+::view-transition-new(site-cmd) {
+  animation: none;
+}
+
+/* ── Shared elements ─────────────────────────────────────────── */
+::view-transition-group(.morph),
+::view-transition-group(.morph-text) {
+  z-index: 10;
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-smooth-out);
+}
+::view-transition-image-pair(.morph) {
+  overflow: clip;
+  border-radius: 16px;
+}
+/* Keep the media filling the box while its aspect ratio changes. The old
+   image stays fully opaque underneath while the new one fades in on top,
+   so the frame never turns see-through mid-flight (a plain cross-fade
+   lets the page behind show through at 50/50). */
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+::view-transition-old(.morph) {
+  animation: none;
+}
+::view-transition-new(.morph) {
+  animation: vt-fade-in 320ms var(--ease-out) both;
+}
+::view-transition-old(.morph-text),
+::view-transition-new(.morph-text) {
+  height: 100%;
+  width: auto;
+  animation-duration: 420ms;
+}
+
+/* ── Page content ────────────────────────────────────────────── */
+/* Forward: into a case study. The grid sinks back, the page rises. */
+::view-transition-old(.page-out-forward) {
+  animation: vt-sink 280ms var(--ease-smooth-out) both;
+}
+::view-transition-new(.page-in-forward) {
+  animation: vt-rise 460ms var(--ease-smooth-out) 140ms both;
+}
+/* Back: out to the grid. The case study drops away, home settles in. */
+::view-transition-old(.page-out-back) {
+  animation: vt-drop 260ms var(--ease-smooth-out) both;
+}
+::view-transition-new(.page-in-back) {
+  animation: vt-settle 420ms var(--ease-smooth-out) 100ms both;
+}
+/* Sideways between case studies. */
+::view-transition-old(.page-out-next) {
+  animation: vt-out-left 300ms var(--ease-smooth-out) both;
+}
+::view-transition-new(.page-in-next) {
+  animation: vt-in-right 440ms var(--ease-smooth-out) 80ms both;
+}
+::view-transition-old(.page-out-prev) {
+  animation: vt-out-right 300ms var(--ease-smooth-out) both;
+}
+::view-transition-new(.page-in-prev) {
+  animation: vt-in-left 440ms var(--ease-smooth-out) 80ms both;
+}
+/* Browser back/forward and anything untyped: a quick cross-fade. */
+::view-transition-old(.page-out-fade) {
+  animation: vt-fade-out 200ms var(--ease-out) both;
+}
+::view-transition-new(.page-in-fade) {
+  animation: vt-fade-in 320ms var(--ease-out) 60ms both;
+}
+
+/* Named media/titles that aren't the shared one: leave and arrive with
+   their page (lib/transitions.ts followPage). */
+::view-transition-old(.follow-out) {
+  animation: vt-fade-out 180ms var(--ease-out) both;
+}
+::view-transition-new(.follow-in) {
+  animation: vt-fade-in 360ms var(--ease-out) 140ms both;
+}
+
+/* ── Project cards when the filter changes ───────────────────── */
+::view-transition-group(.card-in),
+::view-transition-group(.card-out) {
+  animation-duration: 400ms;
+}
+::view-transition-new(.card-in) {
+  animation: vt-card-in 360ms var(--ease-smooth-out) 120ms both;
+}
+::view-transition-old(.card-out) {
+  animation: vt-card-out 180ms var(--ease-smooth-out) both;
+}
+
+@keyframes vt-sink {
+  to {
+    opacity: 0;
+    transform: scale(0.98) translateY(-12px);
+    filter: blur(3px);
+  }
+}
+@keyframes vt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(3px);
+  }
+}
+@keyframes vt-drop {
+  to {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes vt-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+    filter: blur(3px);
+  }
+}
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+}
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+}
+@keyframes vt-card-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Case-study arrival: the page's own furniture settles in on a short
+   stagger (time-based, it's a page load, not a scroll). */
+@keyframes case-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.case-rise {
+  animation: case-rise var(--duration-very-slow) var(--ease-smooth-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 180ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-rise {
+    animation: none;
+  }
+}

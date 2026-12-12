@@ -42,3 +42,13 @@ reference code/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local, not part of the site
+/open-source-projects-video-inspo/
+/_to_delete/
+/Claude outputs/
+/artifacts/
+/.agents/
+/skills-lock.json
+/start-preview.cmd
+__pycache__/

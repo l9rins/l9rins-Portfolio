@@ -1,4 +1,6 @@
 import { Cloud, Code, Brain, Link } from "lucide-react";
+import type { CSSProperties } from "react";
+import { SectionIndex } from "@/components/ui/SectionIndex";
 
 const services = [
   {
@@ -35,22 +37,23 @@ const services = [
   },
 ];
 
-function ServiceCard({ service }: { service: typeof services[0] }) {
+function ServiceCard({ service, index }: { service: typeof services[0]; index: number }) {
   const Icon = service.icon;
 
   return (
     <article
-      className="glare relative h-full bg-zinc-950/80 border border-white/[0.07] hover:border-white/[0.14] transition-colors duration-[250ms] rounded-xl p-5 min-h-[200px] md:min-h-[240px] flex flex-col"
+      style={{ "--i": index } as CSSProperties}
+      className="svc-card glare relative h-full bg-zinc-950/80 border border-white/[0.07] hover:border-white/[0.14] transition-colors duration-[250ms] rounded-xl p-5 min-h-[200px] md:min-h-[240px] flex flex-col"
     >
       <div className="relative z-[2] flex flex-col h-full">
-        <div className="w-9 h-9 mb-4 rounded-lg border border-white/15 bg-white/[0.04] flex items-center justify-center">
+        <div className="svc-icon w-9 h-9 mb-4 rounded-lg border border-white/15 bg-white/[0.04] flex items-center justify-center">
           <Icon className="w-4 h-4 text-white" aria-hidden="true" />
         </div>
         <h3 className="text-sm font-semibold text-white tracking-tight mb-1.5">{service.title}</h3>
         <p className="text-zinc-400 text-xs leading-relaxed mb-4 flex-grow max-w-[60ch]">{service.description}</p>
         {service.stats && (
           <p className="mt-auto pt-3 border-t border-white/[0.06] flex items-baseline gap-2">
-            <span className="text-base font-bold text-white">{service.stats.value}</span>
+            <span className="svc-stat text-base font-bold text-white">{service.stats.value}</span>
             <span className="text-[11px] text-zinc-500">{service.stats.label}</span>
           </p>
         )}
@@ -62,7 +65,8 @@ function ServiceCard({ service }: { service: typeof services[0] }) {
 export function WhatIBuild() {
   return (
     <section className="relative z-10" aria-labelledby="services-title">
-      <div className="text-center mb-10">
+      <div className="sec-head text-center mb-10">
+        <SectionIndex id="services" align="center" />
         <h2 id="services-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
           What I build
         </h2>
@@ -72,8 +76,8 @@ export function WhatIBuild() {
       </div>
 
       <div className="relative grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
-        {services.map((service) => (
-          <ServiceCard key={service.title} service={service} />
+        {services.map((service, i) => (
+          <ServiceCard key={service.title} service={service} index={i} />
         ))}
       </div>
     </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { pageZoom } from "@/lib/zoom";
 
 /**
  * One pointer listener for every .glare surface on the page: writes the
@@ -19,8 +20,9 @@ export function GlareTracker() {
       const el = (e.target as Element | null)?.closest?.<HTMLElement>(".glare");
       if (!el) return;
       const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      const z = pageZoom();
+      el.style.setProperty("--mx", `${(e.clientX - r.left) / z}px`);
+      el.style.setProperty("--my", `${(e.clientY - r.top) / z}px`);
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;

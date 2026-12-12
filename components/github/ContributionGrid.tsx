@@ -19,7 +19,7 @@ export function ContributionGrid({ weeks }: { weeks: (Day | null)[][] }) {
   const months = monthLabels(weeks);
 
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-zinc-950/80 p-3 md:p-4">
+    <div className="gh-card rounded-xl border border-white/[0.07] bg-zinc-950/80 p-3 md:p-4">
       <GraphController>
         <div className="gh relative w-max" style={{ "--weeks": weeks.length } as CSSProperties}>
           <div className="gh-months" aria-hidden="true">
@@ -54,6 +54,7 @@ export function ContributionGrid({ weeks }: { weeks: (Day | null)[][] }) {
                       data-repos={repos || undefined}
                       aria-label={`${date}: ${countLabel(day.count)}${repos ? `. New repository: ${repos}` : ""}`}
                       className="gh-cell"
+                      data-cursor="lock"
                       style={{ "--c": w } as CSSProperties}
                     >
                       {day.count > 0 && <span className="gh-n" aria-hidden="true">{day.count}</span>}
@@ -65,13 +66,6 @@ export function ContributionGrid({ weeks }: { weeks: (Day | null)[][] }) {
             ))}
           </div>
 
-          {/* Tooltip shell; GraphController fills and moves it. Decorative:
-              each cell's aria-label carries the same text. */}
-          <div className="gh-tip" data-visible="false" aria-hidden="true">
-            <p className="gh-tip-date text-white font-semibold" />
-            <p className="gh-tip-count text-zinc-300" />
-            <p className="gh-tip-repos text-emerald-300" />
-          </div>
         </div>
       </GraphController>
 

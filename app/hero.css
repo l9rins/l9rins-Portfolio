@@ -1,0 +1,289 @@
+/* ───────────────────────────────────────────────────────────────
+   Hero: one motif, the dither line that slides light (the section
+   dividers' read-head), used at every scale of the hero.
+
+   Load timeline (one orchestrated moment, all lines):
+     0ms     tiles settle (motion.css .tile-in / .tile-rise)
+     150ms   the ruler draws itself in, a read-head leading
+     ~0.3s   the live signal field slides a light line down the page
+             (components/hero/HeroField.tsx)
+     0.9s    as that line reaches the bio card, its top rule lights
+     1.3s    ... and the stats strip's, as the counters roll
+   After load, light only moves when you do: the field follows the
+   cursor, the ruler lenses around it, a card's rule runs when you
+   arrive on it.
+   ─────────────────────────────────────────────────────────────── */
+
+/* ── Card-top rule ───────────────────────────────────────────── */
+.hero-rule {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 7px;
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-rule-tex {
+  position: absolute;
+  inset: 0;
+  background: url("/textures/rule.png") center / 100% 9px no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+.hero-rule-head,
+.hero-rule::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 1px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  box-shadow: 0 0 14px 1px rgba(255, 255, 255, 0.4);
+  opacity: 0;
+}
+.hero-rule::after {
+  content: "";
+}
+@keyframes hero-rule-run {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes hero-rule-glow {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  40% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Once on load, timed to the field's light line reaching the card. */
+  .hero-rule-head {
+    animation: hero-rule-run 1100ms cubic-bezier(0.45, 0, 0.55, 1) 900ms both;
+  }
+  .hero-rule-tex {
+    animation: hero-rule-glow 1100ms ease-in-out 900ms both;
+  }
+  .hero-rule-stats .hero-rule-head,
+  .hero-rule-stats .hero-rule-tex {
+    animation-delay: 1300ms;
+  }
+  /* Again when you arrive on the card (a separate element, so ending the
+     hover never replays the load run). */
+  @media (hover: hover) and (pointer: fine) {
+    .hero-bio:hover > .hero-rule::after,
+    .hero-strip-2:hover > .hero-rule::after {
+      animation: hero-rule-run 900ms cubic-bezier(0.45, 0, 0.55, 1) both;
+    }
+  }
+}
+
+/* ── Pixel ruler ─────────────────────────────────────────────── */
+.ruler-lens {
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(44px 140% at var(--rx, -100px) 0%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(44px 140% at var(--rx, -100px) 0%, #000 20%, transparent 100%);
+  transition: opacity 180ms ease-out;
+}
+.hero-ruler[data-lens="on"] .ruler-lens {
+  opacity: 1;
+}
+.ruler-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 10px;
+  background: #fff;
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes ruler-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ruler-run {
+  0% {
+    left: 0%;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ruler-ticks,
+  .hero-ruler [data-tick] {
+    animation: ruler-draw 950ms cubic-bezier(0.45, 0, 0.55, 1) 150ms both;
+  }
+  .ruler-head {
+    animation: ruler-run 950ms cubic-bezier(0.45, 0, 0.55, 1) 150ms both;
+  }
+}
+
+/* ── Side tiles: monitor overlay (reuses the media frame HUD) ── */
+.feed-hud {
+  z-index: 25;
+  border-radius: inherit;
+}
+.feed-hud::after {
+  display: none;
+}
+.feed-hud .media-cap {
+  top: 13px;
+  font-size: 9px;
+  padding: 3px 5px;
+}
+.feed-hud .media-cap-tl {
+  left: 26px;
+}
+.feed-hud .media-cap-tr {
+  right: 26px;
+}
+/* Portrait: captions run up the side gutters, clear of the photo. */
+.feed-hud-v .media-cap {
+  top: 50%;
+  writing-mode: vertical-rl;
+  background: none;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.42);
+  letter-spacing: 0.18em;
+}
+.feed-hud-v .media-cap-tl {
+  left: 14px;
+  translate: 0 -50%;
+  rotate: 180deg;
+}
+.feed-hud-v .media-cap-tr {
+  right: 14px;
+  translate: 0 -50%;
+}
+@media (hover: none) {
+  .feed-hint {
+    display: none !important;
+  }
+}
+
+/* Map seams: the tiles are colour-inverted, so the black box behind them
+   showed through sub-pixel gaps as bright hairlines. White inverts to black,
+   and each tile overlaps its neighbour by a pixel. */
+.hero-feed .pigeon-tiles-box,
+.map-unzoom > div {
+  /* white inverts to black: any area without a tile yet (loading, mid-drag,
+     mid-resize) reads as the night map, never as a bright edge. pigeon-maps
+     paints its own box #ddd, which inverted to grey. */
+  background: #fff !important;
+}
+.hero-feed .pigeon-tiles img {
+  width: 257px !important;
+  height: 257px !important;
+}
+
+/* ── Stats: dotted dividers on the grid ─────────────────────── */
+.stats-cell::before,
+.stats-cell::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+/* vertical: between neighbours in a row */
+.stats-cell:nth-child(even)::before {
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 1px;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 3px);
+}
+/* horizontal: between the two rows on phones */
+.stats-cell:nth-child(n + 3)::after {
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 3px);
+}
+@media (min-width: 768px) {
+  .stats-cell:not(:first-child)::before {
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 1px;
+    background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 3px);
+  }
+  .stats-cell:nth-child(n + 3)::after {
+    display: none;
+  }
+}
+
+/* ── Tech stack strip ────────────────────────────────────────── */
+/* Dotted (dither-step) divider after the label, like the stats cells. */
+.tech-strip-label {
+  position: relative;
+}
+.tech-strip-label::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.2) 0 1px, transparent 1px 3px);
+}
+.tech-strip-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #fff;
+  opacity: 0.7;
+}
+/* While the marquee runs, the square pulses on its beat; it holds still when
+   the strip is paused (hover/focus) or motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .tech-strip-dot {
+    animation: stack-blink 2.4s steps(2, jump-none) infinite;
+  }
+  .tech-strip:hover .tech-strip-dot,
+  .tech-strip:focus-within .tech-strip-dot {
+    animation-play-state: paused;
+    opacity: 1;
+  }
+}
+@keyframes stack-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* The map renders at an effective zoom of 1 inside the 80% page: tiles land
+   on whole screen pixels (no resampled seams) and dragging tracks the
+   pointer 1:1 (pigeon-maps reads raw pointer deltas). */
+.map-unzoom {
+  zoom: calc(1 / var(--z));
+}
