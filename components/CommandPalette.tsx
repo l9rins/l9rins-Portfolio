@@ -47,7 +47,7 @@ const groups: Group[] = [
         icon: <MessageSquareText size={14} />,
         shortcut: ASK_SHORTCUT,
         keywords: ["ask", "question", "chat", "help"],
-        run: openAsk,
+        run: () => openAsk(),
       },
     ],
   },

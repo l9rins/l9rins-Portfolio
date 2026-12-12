@@ -1,18 +1,24 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Reveal } from "@/components/ui/Reveal";
-import {
-  Github, Twitter, Linkedin, Mail, Send, MapPin, ArrowUp, Check
-} from "lucide-react";
+import { Github, Twitter, Linkedin, Send, ArrowUp, Check, FileText } from "lucide-react";
 import { SITE } from "@/lib/site";
-import { CopyEmail } from "@/components/CopyEmail";
+import { BigEmail } from "@/components/contact/BigEmail";
+import { TimeOverlap } from "@/components/contact/TimeOverlap";
+import { VisitCount } from "@/components/contact/VisitCount";
 import { LoadTime } from "@/components/LoadTime";
 import { scrollToId } from "@/lib/scroll";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { RollText } from "@/components/ui/RollText";
 
-export function Footer() {
+/**
+ * Contact. The closing line sits on the dithered horizon with a live GitHub
+ * status (passed in from the server as `status`) and the visit counter; below
+ * it, the email large enough to be the call to action, the visitor's working
+ * hours against Mark's, and the form.
+ */
+export function Footer({ status }: { status?: ReactNode }) {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "message", string>>>({});
@@ -53,69 +59,59 @@ export function Footer() {
   return (
     <footer id="contact" className="relative z-10 bg-black overflow-hidden" style={{ viewTimelineName: "--s-contact" } as CSSProperties}>
 
-      {/* ===== GLOBAL COMMUNITY SECTION ===== */}
-      <div className="relative py-10 md:py-16 border-t border-white/[0.04] overflow-hidden">
+      {/* ===== CLOSING LINE, on the horizon ===== */}
+      <div className="relative pt-12 pb-20 md:pt-20 md:pb-28 border-t border-white/[0.04] overflow-hidden">
         <div className="horizon" aria-hidden="true">
           <div className="horizon-img" />
         </div>
         <Reveal className="relative z-[1] sec-head sec-head-end max-w-[1100px] mx-auto px-6 md:px-10 text-center">
           <SectionIndex id="contact" align="center" />
-          <h2 className="wipe-text text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight mb-3">
-            Let&apos;s build something that scales
+          <h2 className="wipe-text contact-title text-white tracking-tight mb-4">
+            Got a hard problem? <span className="ac">Let&apos;s talk.</span>
           </h2>
           <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
-            Currently open to senior-level cloud security, full-stack, or AI/ML engineering roles.
+            Open to application and cloud security roles, full-stack work and contract projects.
           </p>
-
+          {status && <div className="mt-5 flex justify-center">{status}</div>}
         </Reveal>
+        <div className="absolute inset-x-0 bottom-5 z-[1] flex justify-center px-6">
+          <VisitCount />
+        </div>
       </div>
 
-      {/* ===== CONTACT FORM SECTION ===== */}
-      <div id="contact-form" className="max-w-[1100px] mx-auto px-6 md:px-10 py-8 border-t border-white/[0.04]">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {/* Left: Brand & Info */}
+      {/* ===== CONTACT ===== */}
+      <div id="contact-form" className="max-w-[1100px] mx-auto px-6 md:px-10 py-10 md:py-14 border-t border-white/[0.04]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-14">
           <Reveal>
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-lg bg-white text-black flex items-center justify-center font-bold text-sm" aria-hidden="true">
-                MB
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white">{SITE.name}</div>
-                <CopyEmail className="text-[11px] min-h-[28px]" />
-              </div>
-            </div>
-
-            {/* Social Links */}
-            <div className="flex gap-2 mb-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500 mb-3">Write to me</p>
+            <BigEmail />
+            <TimeOverlap />
+            <div className="flex flex-wrap items-center gap-2 mt-6">
               {[
                 { icon: Github, href: SITE.github, label: "GitHub" },
                 { icon: Twitter, href: SITE.x, label: "X (Twitter)" },
                 { icon: Linkedin, href: SITE.linkedin, label: "LinkedIn" },
-                { icon: Mail, href: `mailto:${SITE.email}`, label: "Email" },
-              ].map(({ icon: Icon, href, label }, i) => (
+                { icon: FileText, href: SITE.resume, label: "Resume (PDF)" },
+              ].map(({ icon: Icon, href, label }) => (
                 <a
-                  key={i}
+                  key={label}
                   href={href}
                   aria-label={label}
-                  target={href.startsWith("http") ? "_blank" : undefined}
-                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   data-tip={label}
                   className="press lift tip social-btn w-11 h-11 rounded-lg bg-zinc-900/80 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:border-white/25"
                 >
                   <Icon className="social-icon w-4 h-4" aria-hidden="true" />
                 </a>
               ))}
-            </div>
-
-            {/* Location */}
-            <div className="flex items-center gap-1.5 text-zinc-500 text-[11px]">
-              <MapPin className="w-3 h-3" aria-hidden="true" />
-              <span>Cebu City, Philippines</span>
+              <span className="ml-1 text-[11px] text-zinc-500">Cebu City, Philippines</span>
             </div>
           </Reveal>
 
           {/* Right: Contact Form */}
           <Reveal delay={40}>
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500 mb-3">Or send a brief</p>
             <form ref={formRef} onSubmit={handleSubmit} noValidate className="contact-form space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <input

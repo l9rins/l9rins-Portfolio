@@ -207,6 +207,7 @@ export async function buildReadout(who: WhoAmI | null): Promise<Line[]> {
     const bits = [`${duration(visit.seconds)} here`];
     if (visit.scrolled > 200) bits.push(`${visit.scrolled.toLocaleString("en-US")}px scrolled`);
     if (visit.clicks) bits.push(plural(visit.clicks, "click"));
+    if (visit.visitNumber) bits.push(`visitor #${visit.visitNumber.toLocaleString("en-US")}`);
     lines.push({
       tag: "here",
       text: bits.join(" · "),

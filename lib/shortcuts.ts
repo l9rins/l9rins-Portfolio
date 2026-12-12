@@ -6,8 +6,9 @@
 export const ASK_SHORTCUT = "/";
 export const ASK_OPEN_EVENT = "ask:open";
 
-export function openAsk() {
-  window.dispatchEvent(new CustomEvent(ASK_OPEN_EVENT));
+/** Opens Ask Mark; with a question, it asks it straight away. */
+export function openAsk(question?: string) {
+  window.dispatchEvent(new CustomEvent(ASK_OPEN_EVENT, { detail: question ? { question } : undefined }));
 }
 
 export function isTypingTarget(target: EventTarget | null) {

@@ -1,5 +1,5 @@
 import { Fragment, Suspense, ViewTransition, type CSSProperties, type ReactNode } from "react";
-import { Code, Award, Briefcase, TrendingUp, FileText } from "lucide-react";
+import { Code, ShieldCheck, Gauge, Timer, FileText } from "lucide-react";
 import { TechMarquee, TECH_COUNT } from "@/components/TechMarquee";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { Timeline } from "@/components/Timeline";
@@ -13,16 +13,18 @@ import { TestimonialMarquee } from "@/components/TestimonialMarquee";
 import { HeroPhoto, HeroMap, ViewWorkButton, AskButton } from "@/components/HeroClient";
 import { HeroMeta } from "@/components/HeroMeta";
 import { HeroField } from "@/components/hero/HeroField";
+import { HeroGreeting } from "@/components/hero/HeroGreeting";
+import { LiveStatus } from "@/components/contact/LiveStatus";
 import { SectionHUD } from "@/components/SectionHUD";
 import { SITE } from "@/lib/site";
 import { SECTIONS, type SectionId } from "@/lib/sections";
 import { PAGE_VT } from "@/lib/transitions";
 
 const heroStats = [
-  { value: 24, label: "Projects, incl. private", icon: <Code className="w-3.5 h-3.5" /> },
-  { value: 10, suffix: "+", label: "Certifications", icon: <Award className="w-3.5 h-3.5" /> },
-  { value: 4, suffix: "+", label: "Years of experience", icon: <Briefcase className="w-3.5 h-3.5" /> },
-  { value: 830, suffix: "K+", label: "Organic reach generated", icon: <TrendingUp className="w-3.5 h-3.5" /> },
+  { value: 4, label: "Australian organizations secured", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+  { value: 98, suffix: "/100", label: "Lighthouse score", icon: <Gauge className="w-3.5 h-3.5" /> },
+  { value: 2, suffix: " wks", label: "MVP shipped ahead of schedule", icon: <Timer className="w-3.5 h-3.5" /> },
+  { value: 18, label: "Public repositories", icon: <Code className="w-3.5 h-3.5" /> },
 ];
 
 const headline = "Cloud Security + Full-Stack Engineer";
@@ -107,10 +109,13 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
                 <span className="hero-rule-head" />
               </div>
               <div className="relative z-10 p-6 pt-8">
-                <p className="status-chip inline-flex items-center gap-2 mb-5 px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-medium text-zinc-200">
-                  <span className="status-dot w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  Open to work
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-5">
+                  <p className="status-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-medium text-zinc-200">
+                    <span className="status-dot w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                    Open to work
+                  </p>
+                  <HeroGreeting />
+                </div>
 
                 <h1
                   id="hero-title"
@@ -192,35 +197,11 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
         <DitherRule />
 
-        <Sec id="services" domId="services" className="bg-black py-14">
-          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-            <WhatIBuild />
-          </Reveal>
-        </Sec>
-
-        <DitherRule />
-
         <Sec id="work" className="bg-black py-6">
           <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
             <Suspense>
               <ProjectsSection />
             </Suspense>
-          </Reveal>
-        </Sec>
-
-        <DitherRule />
-
-        <Sec id="activity" className="bg-black py-6">
-          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-            <Suspense>{activity}</Suspense>
-          </Reveal>
-        </Sec>
-
-        <DitherRule />
-
-        <Sec id="testimonials" domId="testimonials">
-          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
-            <TestimonialMarquee />
           </Reveal>
         </Sec>
 
@@ -236,8 +217,32 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
         <DitherRule />
 
-        <Sec id="faq">
+        <Sec id="testimonials" domId="testimonials">
           <Reveal>
+            <TestimonialMarquee />
+          </Reveal>
+        </Sec>
+
+        <DitherRule />
+
+        <Sec id="services" domId="services" className="bg-black py-14">
+          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
+            <WhatIBuild />
+          </Reveal>
+        </Sec>
+
+        <DitherRule />
+
+        <Sec id="activity" className="bg-black py-6">
+          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
+            <Suspense>{activity}</Suspense>
+          </Reveal>
+        </Sec>
+
+        <DitherRule />
+
+        <Sec id="faq">
+          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
             <Suspense>
               <FAQ />
             </Suspense>
@@ -245,7 +250,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
         </Sec>
 
         <Suspense>
-          <Footer />
+          <Footer status={<Suspense><LiveStatus /></Suspense>} />
         </Suspense>
       </div>
     </ViewTransition>

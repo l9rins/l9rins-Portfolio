@@ -69,7 +69,7 @@ export function AskButton() {
   }, []);
   return (
     <button
-      onClick={openAsk}
+      onClick={() => openAsk()}
       aria-keyshortcuts={ASK_SHORTCUT}
       className="press dz-hover flex items-center gap-2 text-zinc-300 hover:text-white font-semibold text-xs px-3 min-h-[44px] rounded-lg transition-colors duration-150"
     >

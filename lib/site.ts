@@ -10,7 +10,7 @@ export const SITE = {
   shortName: "Mark Barangan",
   title: "Mark Lorenz Barangan - Cloud Security + Full-Stack Engineer",
   description:
-    "Cloud security and full-stack engineer based in Cebu, building on AWS, Stellar, and AI/ML. Open to senior roles and high-impact projects.",
+    "Cloud security and full-stack engineer based in Cebu, building on AWS, Stellar, and AI/ML. Open to application and cloud security roles and contract work.",
   shortDescription:
     "Cloud security and full-stack engineer based in Cebu, building on AWS, Stellar, and AI/ML.",
   jobTitle: "Cloud Security + Full-Stack Engineer",

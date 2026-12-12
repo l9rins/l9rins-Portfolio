@@ -10,11 +10,15 @@ const AskMark = dynamic(() => import("@/components/ask/AskMark").then((m) => m.A
 
 export function AskMarkHost() {
   const [open, setOpen] = useState(false);
+  const [question, setQuestion] = useState<string | undefined>(undefined);
   useEffect(() => {
     startSession(); // in-memory notes on this visit, for the recon bit
-    const onOpen = () => setOpen(true);
+    const onOpen = (e: Event) => {
+      setQuestion((e as CustomEvent<{ question?: string } | undefined>).detail?.question);
+      setOpen(true);
+    };
     window.addEventListener(ASK_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(ASK_OPEN_EVENT, onOpen);
   }, []);
-  return open ? <AskMark onClose={() => setOpen(false)} /> : null;
+  return open ? <AskMark initialQuestion={question} onClose={() => setOpen(false)} /> : null;
 }

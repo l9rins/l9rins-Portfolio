@@ -1,117 +1,281 @@
-import { Star } from 'lucide-react';
-import type { CSSProperties } from 'react';
-import { SectionIndex } from '@/components/ui/SectionIndex';
+"use client";
 
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { SectionIndex } from "@/components/ui/SectionIndex";
+
+/**
+ * Testimonials as a stage: every voice gets the large serif treatment, one at
+ * a time, with the phrase that matters underlined in the dither texture.
+ *
+ *  - The people sit below as tabs (index, initials, name, role). The active
+ *    tab's rule fills while its quote is on stage, then the next one takes
+ *    over: a layered crossfade, old words leave as new words arrive.
+ *  - It only advances while the section is on screen, pauses on hover or
+ *    keyboard focus, and stops for good once the visitor picks someone.
+ *    Reduced motion: no auto-advance, no word motion.
+ *  - The first quote keeps its scroll-linked word reveal (.fq-scrub).
+ *  - The stage reserves the height of the longest quote, so switching never
+ *    moves the page.
+ */
 interface Testimonial {
-    quote: string;
-    name: string;
-    role: string;
-    initials: string;
-    rating?: number;
+  quote: string;
+  key: string; // the phrase to underline, verbatim from the quote
+  name: string;
+  role: string;
+  initials: string;
 }
 
 const testimonials: Testimonial[] = [
-    {
-        quote: 'Built our entire platform from scratch and shipped it ahead of schedule. Exactly the kind of engineer you want on a project with no room for error.',
-        name: 'Carlos Tiusas',
-        role: 'Founder, Rothman Ashbury Asset Management',
-        initials: 'CT',
-        rating: 5,
-    },
-    {
-        quote: 'Clean, modern design with a backend that just works. Our customers noticed the difference immediately.',
-        name: 'Christyl Joy Salarda',
-        role: 'Co-Founder, 9pm Vintage',
-        initials: 'CS',
-        rating: 5,
-    },
-    {
-        quote: 'Fast, reliable, and every deliverable came back polished. Raised the bar for what I expect from a collaborator.',
-        name: 'Kevin Ray Go',
-        role: 'Virtual Assistant, Freelance',
-        initials: 'KG',
-        rating: 5,
-    },
-    {
-        quote: 'Took a vague brief and turned it into something that exceeded what we even imagined. That\u2019s rare.',
-        name: 'Denielle Marie Zambrano',
-        role: 'Virtual Assistant, Freelance',
-        initials: 'DZ',
-        rating: 5,
-    },
-    {
-        quote: 'A rare find \u2014 someone who speaks both engineering and business. Solves the right problem, not just the obvious one.',
-        name: 'Anonymous',
-        role: 'Founder, International Society of Equity Analysts',
-        initials: 'AN',
-        rating: 5,
-    },
+  {
+    quote: "Built our entire platform from scratch and shipped it ahead of schedule. Exactly the kind of engineer you want on a project with no room for error.",
+    key: "shipped it ahead of schedule.",
+    name: "Carlos Tiusas",
+    role: "Founder, Rothman Ashbury Asset Management",
+    initials: "CT",
+  },
+  {
+    quote: "Clean, modern design with a backend that just works. Our customers noticed the difference immediately.",
+    key: "a backend that just works.",
+    name: "Christyl Joy Salarda",
+    role: "Co-Founder, 9pm Vintage",
+    initials: "CS",
+  },
+  {
+    quote: "Fast, reliable, and every deliverable came back polished. Raised the bar for what I expect from a collaborator.",
+    key: "every deliverable came back polished.",
+    name: "Kevin Ray Go",
+    role: "Virtual Assistant, Freelance",
+    initials: "KG",
+  },
+  {
+    quote: "Took a vague brief and turned it into something that exceeded what we even imagined. That’s rare.",
+    key: "exceeded what we even imagined.",
+    name: "Denielle Marie Zambrano",
+    role: "Virtual Assistant, Freelance",
+    initials: "DZ",
+  },
+  {
+    quote: "A rare find — someone who speaks both engineering and business. Solves the right problem, not just the obvious one.",
+    key: "speaks both engineering and business.",
+    name: "Anonymous",
+    role: "Founder, International Society of Equity Analysts",
+    initials: "AN",
+  },
 ];
 
-function StarRating({ count = 5 }: { count?: number }) {
-    return (
-        <div className="flex gap-0.5 mb-2.5" role="img" aria-label={`${count} out of 5 stars`}>
-            {Array.from({ length: count }).map((_, i) => (
-                <Star key={i} className="w-3 h-3 fill-white/60 text-white/60" aria-hidden="true" />
-            ))}
-        </div>
-    );
+/** Splits a quote into words, marking the ones inside the key phrase. */
+function words(t: Testimonial) {
+  const start = t.quote.indexOf(t.key);
+  const end = start + t.key.length;
+  const out: { w: string; key: boolean }[] = [];
+  let pos = 0;
+  for (const w of t.quote.split(" ")) {
+    const at = t.quote.indexOf(w, pos);
+    pos = at + w.length;
+    out.push({ w, key: start >= 0 && at >= start && at < end });
+  }
+  return out;
 }
 
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
-    return (
-        <figure className="quote-card flex-shrink-0 w-[280px] md:w-[260px] mx-2 rounded-xl border border-white/[0.06] bg-white/[0.015] hover:border-white/[0.12] hover:bg-white/[0.03] transition-colors duration-[250ms] relative overflow-hidden p-4 md:p-3.5">
-            <span
-                className="quote-glyph absolute -top-4 -left-2 text-[80px] md:text-[70px] font-serif leading-none text-white/[0.04] pointer-events-none select-none z-0"
-                aria-hidden="true"
-            >
-                &ldquo;
-            </span>
-            <div className="relative z-10">
-                <StarRating count={testimonial.rating} />
-                <blockquote className="text-xs md:text-[11px] text-zinc-300 leading-relaxed mb-3">&ldquo;{testimonial.quote}&rdquo;</blockquote>
-                <figcaption className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center" aria-hidden="true">
-                        <span className="text-[9px] font-mono text-zinc-400">{testimonial.initials}</span>
-                    </div>
-                    <div>
-                        <p className="text-[11px] md:text-[10px] font-medium text-zinc-300">{testimonial.name}</p>
-                        <p className="text-[10px] md:text-[9px] text-zinc-400">{testimonial.role}</p>
-                    </div>
-                </figcaption>
-            </div>
-        </figure>
-    );
+/** Time on stage: long enough to read, at ~260 ms a word. */
+const dwell = (t: Testimonial) => 2400 + t.quote.split(" ").length * 260;
+
+function Quote({ t, state, scrub }: { t: Testimonial; state: "in" | "out" | "idle"; scrub: boolean }) {
+  // Group consecutive key words into one span so the underline runs unbroken.
+  const ws = words(t);
+  const groups: { key: boolean; items: { w: string; i: number }[] }[] = [];
+  ws.forEach(({ w, key }, i) => {
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push({ w, i });
+    else groups.push({ key, items: [{ w, i }] });
+  });
+  const n = ws.length;
+  return (
+    <blockquote className={`fq-text stage-quote ${scrub ? "fq-scrub" : ""}`} data-state={state} aria-hidden={state === "in" ? undefined : true}>
+      <span className="fq-mark" aria-hidden="true">&ldquo;</span>
+      {groups.map((g, gi) => {
+        const inner = g.items.map(({ w, i }) => (
+          <span key={i} className="fq-word" style={{ "--w": i, "--n": n } as CSSProperties}>
+            {w}
+            {i < n - 1 ? " " : ""}
+          </span>
+        ));
+        return g.key ? (
+          <span key={gi} className="fq-key">
+            {inner}
+          </span>
+        ) : (
+          <span key={gi}>{inner}</span>
+        );
+      })}
+      <span className="fq-mark" aria-hidden="true">&rdquo;</span>
+    </blockquote>
+  );
 }
 
-/**
- * Auto-scrolling testimonials. CSS-only loop (.marquee): pauses on hover or
- * keyboard focus, and with reduced motion becomes a plain scrollable row.
- */
 export function TestimonialMarquee() {
-    return (
-        <section className="relative py-12 overflow-hidden" aria-labelledby="testimonials-title">
-            <div className="sec-head text-center mb-8">
-                <SectionIndex id="testimonials" align="center" />
-                <h2 id="testimonials-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-                    What people say
-                </h2>
-                <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
-                    Feedback from colleagues, clients, and collaborators.
-                </p>
-            </div>
+  const [active, setActive] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  const [touched, setTouched] = useState(false); // first switch: scrub reveal ends
+  const [auto, setAuto] = useState(true); // false once the visitor picks someone
+  const [hold, setHold] = useState(false); // hover / focus
+  const [inView, setInView] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-            <div className="marquee-mask marquee-scroll relative quote-drift">
-                <div className="marquee flex w-max" style={{ "--marquee-duration": "60s" } as CSSProperties}>
-                    {[0, 1].map((copy) => (
-                        <div key={copy} className="flex" aria-hidden={copy === 1 ? true : undefined}>
-                            {testimonials.map((t) => (
-                                <TestimonialCard key={`${copy}-${t.name}`} testimonial={t} />
-                            ))}
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const set = () => setReduce(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    const el = sectionRef.current;
+    if (!el) return () => mq.removeEventListener("change", set);
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.45 });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      mq.removeEventListener("change", set);
+    };
+  }, []);
+
+  const activeRef = useRef(0);
+  const go = useCallback((i: number) => {
+    if (i === activeRef.current) return;
+    setPrev(activeRef.current);
+    activeRef.current = i;
+    setActive(i);
+    setTouched(true);
+  }, []);
+
+  // Clear the outgoing quote once its exit has played.
+  useEffect(() => {
+    if (prev === null) return;
+    const id = setTimeout(() => setPrev(null), 700);
+    return () => clearTimeout(id);
+  }, [prev, active]);
+
+  // Keep the active tab in view inside the strip (phones), without moving the page.
+  useEffect(() => {
+    const strip = stripRef.current, tab = tabRefs.current[active];
+    if (!strip || !tab || strip.scrollWidth <= strip.clientWidth) return;
+    const left = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    strip.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+  }, [active, reduce]);
+
+  const running = auto && !hold && inView && !reduce;
+  const pick = (i: number) => {
+    setAuto(false);
+    go(i);
+  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const k = e.key;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(k)) return;
+    e.preventDefault();
+    const n = testimonials.length;
+    const next = k === "Home" ? 0 : k === "End" ? n - 1 : (active + (k === "ArrowRight" ? 1 : -1) + n) % n;
+    pick(next);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative py-14 md:py-20"
+      aria-labelledby="testimonials-title"
+      onFocusCapture={() => setHold(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setHold(false);
+      }}
+    >
+      <div className="sec-head text-center mb-10 px-6">
+        <SectionIndex id="testimonials" align="center" />
+        <h2 id="testimonials-title" className="sec-title text-white mb-2">
+          What people <span className="ac">say</span>
+        </h2>
+        <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
+          Five people I&apos;ve built for, in their own words.
+        </p>
+      </div>
+
+      <figure className="fq stage relative max-w-[940px] mx-auto px-6 text-center">
+        {/* All quotes share one grid cell: the stage is as tall as the longest. */}
+        <div
+          id="testimonial-panel"
+          role="tabpanel"
+          aria-labelledby={`testimonial-tab-${active}`}
+          aria-live={auto ? "off" : "polite"}
+          className="stage-cell"
+          onPointerEnter={() => setHold(true)}
+          onPointerLeave={() => setHold(false)}
+        >
+          {testimonials.map((t, i) => (
+            <Quote key={i} t={t} state={i === active ? "in" : i === prev ? "out" : "idle"} scrub={!touched && i === 0} />
+          ))}
+        </div>
+      </figure>
+
+      <div className="max-w-[1100px] mx-auto px-6 md:px-10 mt-12 md:mt-14">
+        <div
+          ref={stripRef}
+          role="tablist"
+          aria-label="Testimonials"
+          className="stage-strip"
+          onKeyDown={onKey}
+          onPointerEnter={() => setHold(true)}
+          onPointerLeave={() => setHold(false)}
+          data-running={running ? "true" : "false"}
+          data-auto={auto && !reduce ? "true" : "false"}
+        >
+          {testimonials.map((t, i) => {
+            const on = i === active;
+            return (
+              <button
+                key={t.name + i}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                id={`testimonial-tab-${i}`}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                aria-controls="testimonial-panel"
+                tabIndex={on ? 0 : -1}
+                className="stage-tab"
+                data-on={on}
+                onClick={() => pick(i)}
+              >
+                <span className="stage-rule" aria-hidden="true">
+                  <span
+                    key={on ? `run-${active}` : "idle"}
+                    className="stage-fill"
+                    style={{ "--dwell": `${dwell(t)}ms` } as CSSProperties}
+                    onAnimationEnd={() => {
+                      if (on && auto) go((i + 1) % testimonials.length);
+                    }}
+                  />
+                </span>
+                <span className="stage-who">
+                  <span className="stage-initials font-mono" aria-hidden="true">
+                    {t.initials}
+                  </span>
+                  <span className="min-w-0 text-left">
+                    <span className="block text-xs font-semibold text-white truncate">{t.name}</span>
+                    <span className="block text-[10px] text-zinc-500 leading-snug stage-role">{t.role}</span>
+                  </span>
+                </span>
+                <span className="stage-index font-mono" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="stage-hint font-mono" aria-hidden="true">
+          {!auto || reduce ? "← → to browse" : running ? "Auto-playing · pick a name to stay on it" : "Paused while you read"}
+        </p>
+      </div>
+    </section>
+  );
 }
