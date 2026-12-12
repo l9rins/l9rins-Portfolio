@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { Rail } from "@/components/ui/Rail";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { Instrument, type InstrumentKind } from "@/components/services/Instrument";
 import { TransitionLink } from "@/components/nav/TransitionLink";
@@ -91,11 +92,11 @@ export function WhatIBuild() {
         </p>
       </div>
 
-      <div className="relative grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
+      <Rail label="Services" railClass="svc-rail relative grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
         {services.map((service, i) => (
           <ServiceCard key={service.title} service={service} index={i} />
         ))}
-      </div>
+      </Rail>
     </section>
   );
 }

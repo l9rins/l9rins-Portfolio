@@ -6,6 +6,7 @@ import { GlareTracker } from "@/components/GlareTracker";
 import { Cursor } from "@/components/cursor/Cursor";
 import { NavigationBridge } from "@/components/nav/NavigationBridge";
 import { ViewTransitionGuard } from "@/components/nav/ViewTransitionGuard";
+import { PhoneDock } from "@/components/nav/PhoneDock";
 
 /**
  * Everything that persists across routes. Mounted once in the root layout,
@@ -26,6 +27,7 @@ export function SiteChrome() {
         <AskMarkHost />
         <GlareTracker />
         <Cursor />
+        <PhoneDock />
       </Suspense>
     </>
   );

@@ -20,9 +20,9 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-// The accent voice: Instrument Serif italic (SIL OFL, app/fonts), used for
-// one word per heading, the greeting, the featured quote and the contact
-// line. Self-hosted so it never depends on a font CDN.
+// The accent voice: Instrument Serif italic (SIL OFL, app/fonts), used in
+// exactly two places: the featured client quote and "Let's talk." in the
+// Contact heading. Self-hosted so it never depends on a font CDN.
 const accent = localFont({
   src: "./fonts/InstrumentSerif-Italic.woff2",
   variable: "--font-accent",
@@ -112,7 +112,7 @@ export default function RootLayout({
               Skip to content
             </a>
             <SiteChrome />
-            <main id="main">{children}</main>
+            <main id="main" className="overflow-x-clip">{children}</main>
           </SmoothScroll>
         </ThemeProvider>
       </body>

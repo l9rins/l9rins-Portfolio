@@ -63,7 +63,11 @@ export function HeroField() {
     map.src = "/textures/signal-map.png";
 
     const layout = () => {
-      cols = Math.ceil(window.innerWidth / pageZoom() / CELL); // layout px wide
+      // Size to the containing field, not window.innerWidth: on phones the
+      // layout viewport grows with any overflow, so sizing to it can feed
+      // back on itself (canvas widens the page, page widens the canvas).
+      const host = canvas.parentElement?.clientWidth || document.documentElement.clientWidth;
+      cols = Math.ceil(host / CELL); // layout px wide
       canvas.width = cols;
       canvas.height = ROWS;
       canvas.style.width = `${cols * CELL}px`;

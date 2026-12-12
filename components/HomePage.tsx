@@ -1,6 +1,6 @@
 import { Fragment, Suspense, ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { Code, ShieldCheck, Gauge, Timer, FileText } from "lucide-react";
-import { TechMarquee, TECH_COUNT } from "@/components/TechMarquee";
+import { TechMarquee, TECH_COUNT, TECH_NAMES } from "@/components/TechMarquee";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { Timeline } from "@/components/Timeline";
 import { Footer } from "@/components/Footer";
@@ -109,6 +109,9 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
               </div>
               <div className="relative z-10 p-6 pt-8">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-5">
+                  {/* Phones don't get the portrait tile, so the face comes up here. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icon.png" alt="" width={36} height={36} className="hero-avatar md:hidden" />
                   <p className="status-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-medium text-zinc-200">
                     <span className="status-dot w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     Open to work
@@ -138,7 +141,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
                 </p>
               </div>
 
-              <div className="relative z-10 flex gap-3 mt-auto flex-wrap px-6 pb-6">
+              <div className="hero-ctas relative z-10 flex gap-3 mt-auto flex-wrap px-6 pb-6">
                 <ViewWorkButton />
                 <a
                   href={SITE.resume}
@@ -161,7 +164,8 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
             </div>
 
             {/* LOCATION MAP */}
-            <div {...tile(2)} className="tile-in hero-side hero-side-2 hero-feed media-host relative md:col-span-4 h-full min-h-[120px] md:min-h-[140px]" data-cursor-label="Drag the map">
+            {/* Desktop only: on a phone it's a small map you can't really use. */}
+            <div {...tile(2)} className="tile-in hero-side hero-side-2 hero-feed media-host relative hidden md:block md:col-span-4 h-full min-h-[120px] md:min-h-[140px]" data-cursor-label="Drag the map">
               <HeroMap />
               <FeedHud left="10.3157° N · 123.9065° E" right="Cebu, PH" />
             </div>
@@ -178,6 +182,8 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
                   <span className="text-zinc-600 tabular-nums">{String(TECH_COUNT).padStart(2, "0")}</span>
                 </p>
                 <TechMarquee />
+                {/* Phones: the names, read at a glance, instead of a moving strip */}
+                <p className="tech-line">{TECH_NAMES.map((n) => n.replace(/ /g, "\u00a0")).join(" · ")}</p>
               </div>
             </div>
           </div>

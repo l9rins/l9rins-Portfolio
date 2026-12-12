@@ -9,6 +9,8 @@
 @import "./scroll.css";
 @import "./hero.css";
 @import "./sections.css";
+@import "./case.css";
+@import "./phone.css";
 
 /* Neutrals tuned for a black background: zinc-500/600 text passes WCAG AA
    (4.5:1) on black and on the zinc-900 cards; Tailwind's defaults don't. */
@@ -35,6 +37,9 @@
 
 html {
   min-width: 320px;
+  /* Nothing may widen the page sideways. clip (unlike hidden) creates no
+     scroll container, so sticky elements keep working. */
+  overflow-x: clip;
 }
 
 :where(#hero, #work, #services, #about, #contact) {
@@ -69,7 +74,7 @@ body {
   line-height: 1.5;
   position: relative;
   min-height: calc(100vh / var(--z));
-  overflow-x: hidden;
+  overflow-x: clip;
   font-size: clamp(14px, 0.95vw, 15px);
 }
 

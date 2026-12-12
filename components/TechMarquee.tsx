@@ -27,6 +27,8 @@ const techStack: TechIcon[] = [
 ];
 
 export const TECH_COUNT = techStack.length;
+/** Plain names, for the phone hero where a marquee would just be motion. */
+export const TECH_NAMES = techStack.map((t) => t.name);
 
 export function TechMarquee() {
   // Two copies make the loop seamless; the copy is hidden from screen readers.

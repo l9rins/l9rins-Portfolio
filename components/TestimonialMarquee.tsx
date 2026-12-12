@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 
 /**
@@ -169,6 +169,21 @@ export function TestimonialMarquee() {
     setAuto(false);
     go(i);
   };
+  // Phones: swipe the quote itself, left for the next voice, right for the last.
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") return;
+    swipe.current = { x: e.clientX, y: e.clientY };
+  };
+  const onUp = (e: PointerEvent) => {
+    const s0 = swipe.current;
+    swipe.current = null;
+    if (!s0) return;
+    const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const n = testimonials.length;
+    pick((active + (dx < 0 ? 1 : -1) + n) % n);
+  };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const k = e.key;
     if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(k)) return;
@@ -209,6 +224,9 @@ export function TestimonialMarquee() {
           className="stage-cell"
           onPointerEnter={() => setHold(true)}
           onPointerLeave={() => setHold(false)}
+          onPointerDown={onDown}
+          onPointerUp={onUp}
+          onPointerCancel={() => (swipe.current = null)}
         >
           {testimonials.map((t, i) => (
             <Quote key={i} t={t} state={i === active ? "in" : i === prev ? "out" : "idle"} scrub={!touched && i === 0} />
@@ -273,7 +291,19 @@ export function TestimonialMarquee() {
           })}
         </div>
         <p className="stage-hint font-mono" aria-hidden="true">
-          {!auto || reduce ? "← → to browse" : running ? "Auto-playing · pick a name to stay on it" : "Paused while you read"}
+          {!auto || reduce ? (
+            <>
+              <span className="hint-key">← → to browse</span>
+              <span className="hint-touch">Swipe the quote or tap a name</span>
+            </>
+          ) : running ? (
+            <>
+              <span className="hint-key">Auto-playing · pick a name to stay on it</span>
+              <span className="hint-touch">Auto-playing · swipe or tap a name</span>
+            </>
+          ) : (
+            "Paused while you read"
+          )}
         </p>
       </div>
     </section>

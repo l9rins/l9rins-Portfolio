@@ -28,10 +28,10 @@ export async function GitHubActivity() {
             >
               @{GITHUB_USER}
             </a>{" "}
-            over the last 12 months. Pick a day, or use the arrow keys to move between days.
+            over the last 12 months. <span className="hint-key">Pick a day, or use the arrow keys to move between days.</span><span className="hint-touch">Tap a day to see its contributions.</span>
           </p>
         </div>
-        <dl className="grid grid-cols-3 gap-x-6 gap-y-1 font-mono text-[11px] tabular-nums">
+        <dl className="grid grid-cols-3 gap-x-4 md:gap-x-6 gap-y-1 font-mono text-[11px] tabular-nums">
           <div>
             <dt className="text-zinc-500">Contributions</dt>
             <dd className="text-white text-sm">{a.total.toLocaleString("en-US")}</dd>

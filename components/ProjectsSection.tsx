@@ -7,6 +7,7 @@ import { startTransition, useState, ViewTransition } from "react";
 import { useSlidingPill } from "@/lib/useSlidingPill";
 import type { CSSProperties } from "react";
 import { SITE } from "@/lib/site";
+import { Rail } from "@/components/ui/Rail";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { cardVT } from "@/lib/transitions";
 import { ProjectIndex } from "@/components/work/ProjectIndex";
@@ -42,7 +43,7 @@ export function ProjectsSection() {
           ref={containerRef}
           role="group"
           aria-label="Filter projects"
-          className="relative flex flex-wrap gap-1 bg-zinc-900/60 p-1 rounded-full border border-white/[0.06]"
+          className="work-filters relative flex flex-wrap gap-1 bg-zinc-900/60 p-1 rounded-full border border-white/[0.06]"
         >
           <span ref={pillRef} className="pill bg-white rounded-full" aria-hidden="true" />
           {filters.map((filter) => {
@@ -89,7 +90,7 @@ export function ProjectsSection() {
             </ViewTransition>
           </div>
         )}
-        <div className="work-rail grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <Rail label="Projects" railClass="work-rail relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredProjects.slice(1).map((project, index) => (
             <ViewTransition key={project.slug} {...cardVT(project.slug)}>
               <div className="work-card h-full" style={{ "--i": index + 1 } as CSSProperties}>
@@ -97,15 +98,9 @@ export function ProjectsSection() {
               </div>
             </ViewTransition>
           ))}
-        </div>
+        </Rail>
       </div>
 
-      {filteredProjects.length > 2 && (
-        <p className="work-rail-hint font-mono" aria-hidden="true">
-          <span>Swipe for more</span>
-          <span>{filteredProjects.length - 1} projects</span>
-        </p>
-      )}
 
       {/* Empty state */}
       {filteredProjects.length === 0 && (

@@ -1,0 +1,180 @@
+/* ───────────────────────────────────────────────────────────────
+   Phones, designed for, not squeezed into.
+   Below md (768px) the page changes what it shows, not just its width:
+   the face comes up beside the status chip, the stack is a line you can
+   read instead of a strip that moves, wide grids become swipe rails with a
+   pager (components/ui/Rail.tsx), long lists fold, hints talk about
+   swiping and tapping instead of arrow keys, and the two things people
+   come to do sit in a dock at the bottom, where a thumb already is.
+   ─────────────────────────────────────────────────────────────── */
+
+/* Touch / keyboard wording: the same hint, said two ways. */
+.hint-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .hint-key {
+    display: none;
+  }
+  .hint-touch {
+    display: inline;
+  }
+}
+
+.tech-line {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* ── Hero ── */
+  .hero-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    object-fit: cover;
+    margin-right: -2px;
+  }
+  .hero-bio {
+    min-height: 0;
+  }
+  .hero-ctas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .hero-ctas > * {
+    justify-content: center;
+    min-height: 48px;
+  }
+  .hero-ctas > :last-child {
+    grid-column: 1 / -1;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+  .tech-strip {
+    align-items: flex-start;
+    padding: 12px 14px;
+  }
+  .tech-strip .marquee-mask {
+    display: none;
+  }
+  .tech-strip-label {
+    padding-top: 2px;
+  }
+  .tech-line {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    font: 400 11.5px/1.75 var(--font-mono);
+    color: var(--color-zinc-300);
+    text-wrap: pretty;
+  }
+  .stats-cell {
+    padding: 18px 16px 16px;
+  }
+
+  /* ── Work ── */
+  .work-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: calc(100vw - 48px);
+    scrollbar-width: none;
+  }
+  .work-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .work-filters > button {
+    flex: none;
+    min-height: 36px;
+  }
+  .pindex[data-open="false"] [data-extra="true"] {
+    display: none;
+  }
+  .pindex-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* ── Testimonials: the quote takes horizontal swipes ── */
+  .stage-cell {
+    touch-action: pan-y;
+  }
+}
+@media (min-width: 768px) {
+  .pindex-more {
+    display: none;
+  }
+}
+
+/* ── Thumb dock ── */
+.phone-dock {
+  position: fixed;
+  z-index: 60;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(9, 9, 11, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+  transform: translateY(calc(100% + 24px));
+  opacity: 0;
+  transition:
+    transform 420ms var(--ease-smooth-out),
+    opacity 240ms var(--ease-out);
+}
+.phone-dock[data-show="true"] {
+  transform: none;
+  opacity: 1;
+}
+/* This stylesheet is unlayered, so it would beat Tailwind's md:hidden. */
+@media (min-width: 768px) {
+  .phone-dock {
+    display: none;
+  }
+}
+.phone-dock button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.phone-dock-ask {
+  color: var(--color-zinc-200);
+  background: rgba(255, 255, 255, 0.05);
+}
+.phone-dock-talk {
+  color: #000;
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-dock {
+    transition: opacity 120ms linear;
+    transform: none;
+  }
+}
+/* Leave room so the dock never covers the last line of a page. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

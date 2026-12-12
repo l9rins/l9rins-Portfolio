@@ -51,6 +51,8 @@ export function ProjectIndex() {
   const plateRef = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState<ArchiveEntry | null>(null);
   const [enabled, setEnabled] = useState(false);
+  // Phones show the newest few and a button; desktop always shows the lot (CSS).
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -107,9 +109,12 @@ export function ProjectIndex() {
   }, [active]);
 
   const publicCount = archive.length;
+  const PHONE_SHOWN = 6;
+  let n = 0;
+  const numbered = groups.map((g) => ({ ...g, items: g.items.map((p) => ({ p, n: n++ })) }));
 
   return (
-    <div className="pindex" onPointerLeave={() => setActive(null)}>
+    <div className="pindex" data-open={open} onPointerLeave={() => setActive(null)}>
       <div className="pindex-head">
         <h3 className="text-sm font-semibold text-white tracking-tight">Everything else</h3>
         <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-zinc-500">
@@ -117,14 +122,14 @@ export function ProjectIndex() {
         </p>
       </div>
 
-      {groups.map(({ year, items }) => (
-        <section key={year} className="pindex-year" aria-label={`${year} projects`}>
+      {numbered.map(({ year, items }) => (
+        <section key={year} className="pindex-year" data-extra={items[0].n >= PHONE_SHOWN} aria-label={`${year} projects`}>
           <p className="pindex-yearlabel font-mono">
             <span className="text-white">{year}</span>
             <span className="pindex-count">{String(items.length).padStart(2, "0")}</span>
           </p>
           <ul>
-            {items.map((p) => {
+            {items.map(({ p, n: i }) => {
               const href = p.caseStudy ? `/work/${p.caseStudy}` : repoUrl(p.repo);
               const inner = (
                 <>
@@ -144,6 +149,7 @@ export function ProjectIndex() {
                 <li
                   key={p.repo}
                   className="pindex-row"
+                  data-extra={i >= PHONE_SHOWN}
                   data-active={active?.repo === p.repo}
                   onPointerEnter={() => enabled && setActive(p)}
                   onFocus={() => setActive(null)}
@@ -171,6 +177,13 @@ export function ProjectIndex() {
           </ul>
         </section>
       ))}
+
+      {!open && publicCount > PHONE_SHOWN && (
+        <button type="button" className="pindex-more" onClick={() => setOpen(true)} aria-expanded={false}>
+          Show all {publicCount}
+          <span className="font-mono text-zinc-500">+{publicCount - PHONE_SHOWN}</span>
+        </button>
+      )}
 
       {/* Portalled to <body>: the sections are transformed by their scroll
           animations, which would trap a fixed-position card inside them. */}

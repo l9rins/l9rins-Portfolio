@@ -224,6 +224,15 @@
       --sx: 32px;
       --rot: 1.5deg;
     }
+    /* One column on phones: cards rise straight up instead of swinging in
+       from the sides (which would push past the screen edge). */
+    @media (max-width: 767px) {
+      .svc-card,
+      .svc-card:nth-child(even) {
+        --sx: 0px;
+        --rot: 0deg;
+      }
+    }
     @keyframes svc-in {
       from {
         opacity: 0;

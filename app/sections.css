@@ -908,9 +908,11 @@
     padding-right: 84px;
   }
 }
-/* The work grid becomes a swipe rail: one card and a peek of the next. */
+/* On phones the work and services grids become swipe rails: one card and a
+   peek of the next, with a pager underneath (components/ui/Rail.tsx). */
 @media (max-width: 767px) {
-  .work-rail {
+  .work-rail,
+  .svc-rail {
     display: flex;
     gap: 12px;
     overflow-x: auto;
@@ -921,25 +923,60 @@
     scroll-padding-inline: 24px;
     scrollbar-width: none;
   }
-  .work-rail::-webkit-scrollbar {
+  .work-rail::-webkit-scrollbar,
+  .svc-rail::-webkit-scrollbar {
     display: none;
   }
-  .work-rail > * {
+  .work-rail > *,
+  .svc-rail > * {
     flex: 0 0 84%;
     scroll-snap-align: start;
   }
+  .svc-rail > * {
+    flex-basis: 86%;
+  }
 }
-.work-rail-hint {
+.rail-pager {
   display: none;
 }
 @media (max-width: 767px) {
-  .work-rail-hint {
+  .rail-pager {
     display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .rail-count {
+    flex: none;
+    font-size: 11px;
+    color: #71717a;
+  }
+  .rail-segs {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+  .rail-seg {
+    flex: 1;
+    height: 24px; /* tap target; the visible bar is the ::before */
+    position: relative;
+  }
+  .rail-seg::before {
+    content: "";
+    position: absolute;
+    inset: 11px 0;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    transition: background-color 250ms var(--ease-smooth-out);
+  }
+  .rail-seg[data-on="true"]::before {
+    background: #fff;
+  }
+  .rail-swipe {
+    flex: none;
     font-size: 10px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #71717a;
+    color: #52525b;
   }
 }

@@ -11,6 +11,10 @@ import { CaseMedia } from "@/components/media/CaseMedia";
 import { RollText } from "@/components/ui/RollText";
 import { NeighbourCard } from "@/components/media/NeighbourCard";
 import { Footer } from "@/components/Footer";
+import { getEvidence } from "@/lib/case-evidence";
+import { ArchDiagram } from "@/components/case/ArchDiagram";
+import { ThreatModel } from "@/components/case/ThreatModel";
+import { PolicyDiffs } from "@/components/case/PolicyDiff";
 
 export const revalidate = 21600;
 
@@ -40,6 +44,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   const facts = await getRepoFacts(project.repo);
   const n = pad2(index + 1);
   const total = pad2(projects.length);
+  const ev = getEvidence(project.slug);
 
   return (
     <ViewTransition {...PAGE_VT}>
@@ -179,6 +184,33 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
               )}
             </aside>
           </div>
+
+          {ev && (
+            <>
+              <section className="case-sec case-block" aria-labelledby="arch-title">
+                <h2 id="arch-title" className="font-mono text-[11px] text-zinc-500 mb-5">
+                  <span className="text-white">03</span> — Architecture
+                </h2>
+                <ArchDiagram a={ev.architecture} id={project.slug} />
+              </section>
+
+              <section className="case-sec case-block" aria-labelledby="threat-title">
+                <h2 id="threat-title" className="font-mono text-[11px] text-zinc-500 mb-5">
+                  <span className="text-white">04</span> — Threat model
+                </h2>
+                <ThreatModel scope={ev.threats.scope} items={ev.threats.items} />
+              </section>
+
+              {ev.policies && (
+                <section className="case-sec case-block" aria-labelledby="policy-title">
+                  <h2 id="policy-title" className="font-mono text-[11px] text-zinc-500 mb-5">
+                    <span className="text-white">05</span> — IAM, before and after
+                  </h2>
+                  <PolicyDiffs intro={ev.policies.intro} items={ev.policies.items} />
+                </section>
+              )}
+            </>
+          )}
 
           {/* Prev / next: their media morphs into this hero when clicked */}
           <nav aria-label="More projects" className="mt-20 md:mt-28">
