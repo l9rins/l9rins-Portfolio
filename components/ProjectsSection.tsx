@@ -22,15 +22,10 @@ export function ProjectsSection() {
           <div className="sec-head">
             <SectionIndex id="work" />
             <h2 id="work-title" className="sec-title text-white mb-2">
-              Open source <span className="ac">projects</span>
+              Selected <span className="ac">work</span>
             </h2>
             <p className="text-zinc-400 max-w-md text-xs leading-relaxed">
-              Repositories spanning{' '}
-              <span className="text-white font-medium">blockchain</span>
-              ,{' '}
-              <span className="text-white font-medium">cloud security</span>
-              , and{' '}
-              <span className="text-white font-medium">AI/ML systems</span>.
+              Four projects with full case studies, then everything else on GitHub.
             </p>
           </div>
         </div>

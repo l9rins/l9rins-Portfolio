@@ -13,39 +13,34 @@ const services: {
   kind: InstrumentKind;
   title: string;
   description: string;
-  stat: { value: string; label: string };
   proof: { name: string; slug: string; reel: string; at: number };
   label: string;
 }[] = [
   {
     kind: "cloud",
     title: "Cloud Security",
-    description: "AWS, JumpCloud, Fortinet, ISC2. Hardening cloud infrastructure and identity management for production environments.",
-    stat: { value: "5+", label: "Certifications" },
+    description: "Hardening AWS hosting and the apps on it: least-privilege IAM, closed ports, S3 Block Public Access, secrets out of code, CSP and HSTS.",
     proof: { name: "AWS Cloud Sec Advisor", slug: "aws-cloud-sec-advisor", reel: "/work/aws-cloud-sec-advisor-reel.mp4", at: 7.9 },
     label: "A scan line sweeps a security policy and locks each line it passes",
   },
   {
     kind: "stack",
     title: "Full-Stack Development",
-    description: "Spring Boot, React, Node.js. End-to-end applications, from the database to the deploy.",
-    stat: { value: "24", label: "Projects, incl. private" },
+    description: "Node.js, NestJS, React and Spring Boot. End-to-end apps, from the database to the deploy, reviewed for security before launch.",
     proof: { name: "SutoyDB", slug: "sutoydb", reel: "/work/sutoydb-reel.mp4", at: 7.9 },
     label: "A request travels down through the interface, API and database layers and the response returns",
   },
   {
     kind: "ai",
     title: "AI/ML Systems",
-    description: "Anthropic API, Python, Streamlit. Intelligent systems for security coaching, candidate scoring and predictive analytics.",
-    stat: { value: "4", label: "AI apps" },
+    description: "LLM apps with guardrails: RAG, agents limited to read-only tools, and prompt-injection screening, with Llama 3.3 70B, Gemini and Python.",
     proof: { name: "SecurCoach AI", slug: "securcoachai", reel: "/work/securcoachai-reel.mp4", at: 7.9 },
     label: "An answer streams in token by token beside a pulsing network",
   },
   {
     kind: "chain",
     title: "Blockchain & Fintech",
-    description: "Stellar SDK and on-chain lending protocols. APAC Demo Day winner, building decentralized financial infrastructure.",
-    stat: { value: "APAC", label: "Demo Day winner" },
+    description: "Soroban smart contracts in Rust on Stellar, with auth on every state change. KapwaFi was a Demo Day finalist at the APAC Stellar Hackathon.",
     proof: { name: "KapwaFi", slug: "kapwafi", reel: "/work/kapwafi-reel.mp4", at: 7.9 },
     label: "New blocks fill, link to the chain and slide along it",
   },

@@ -1,5 +1,5 @@
 import { Fragment, Suspense, ViewTransition, type CSSProperties, type ReactNode } from "react";
-import { Code, Award, Briefcase, TrendingUp, FileText } from "lucide-react";
+import { Code, ShieldCheck, Gauge, Timer, FileText } from "lucide-react";
 import { StackLine } from "@/components/hero/StackLine";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { Timeline } from "@/components/Timeline";
@@ -21,10 +21,10 @@ import { SECTIONS, type SectionId } from "@/lib/sections";
 import { PAGE_VT } from "@/lib/transitions";
 
 const heroStats = [
-  { value: 24, label: "Projects, incl. private", icon: <Code className="w-3.5 h-3.5" /> },
-  { value: 10, suffix: "+", label: "Certifications", icon: <Award className="w-3.5 h-3.5" /> },
-  { value: 4, suffix: "+", label: "Years of experience", icon: <Briefcase className="w-3.5 h-3.5" /> },
-  { value: 830, suffix: "K+", label: "Organic reach generated", icon: <TrendingUp className="w-3.5 h-3.5" /> },
+  { value: 4, label: "Australian organizations secured", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+  { value: 98, suffix: "/100", label: "Lighthouse score", icon: <Gauge className="w-3.5 h-3.5" /> },
+  { value: 2, suffix: " wks", label: "MVP shipped ahead of schedule", icon: <Timer className="w-3.5 h-3.5" /> },
+  { value: 18, label: "Public repositories", icon: <Code className="w-3.5 h-3.5" /> },
 ];
 
 const headline = "Cloud Security + Full-Stack Engineer";

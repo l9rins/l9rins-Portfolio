@@ -8,7 +8,7 @@ import { SectionIndex } from "@/components/ui/SectionIndex";
 const faqs = [
     {
         question: "Are you available for freelance or contract work?",
-        answer: "Yes. I'm open to senior cloud security, full-stack and AI/ML engineering roles, plus high-impact contract projects. Email is the fastest way to reach me."
+        answer: "Yes. I'm open to application and cloud security roles, full-stack work and contract projects. Email is the fastest way to reach me."
     },
     {
         question: "What tech stack do you primarily work with?",

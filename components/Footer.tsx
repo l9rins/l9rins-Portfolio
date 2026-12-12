@@ -70,7 +70,7 @@ export function Footer({ status }: { status?: ReactNode }) {
             Got a hard problem? <span className="ac">Let&apos;s talk.</span>
           </h2>
           <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
-            Open to senior cloud security, full-stack and AI/ML engineering roles, and to contract work.
+            Open to application and cloud security roles, full-stack work and contract projects.
           </p>
           {status && <div className="mt-5 flex justify-center">{status}</div>}
         </Reveal>

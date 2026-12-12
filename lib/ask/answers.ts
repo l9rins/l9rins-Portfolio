@@ -57,8 +57,8 @@ const ENTRIES: Entry[] = [
   },
   {
     id: "security",
-    keys: ["security", "cloud security", "certification", "certifications", "certified", "isc2", "fortinet", "jumpcloud", "~aws"],
-    text: "Cloud security is my main track: hardening AWS infrastructure and identity management, with certifications across AWS, JumpCloud, Fortinet and ISC2. AWS Cloud Sec Advisor and SecurCoachAI are the projects to look at.",
+    keys: ["security", "cloud security", "appsec", "certification", "certifications", "certified", "isc2", "jumpcloud", "google", "~aws"],
+    text: "Application and cloud security is my track: I've secured the AWS-hosted sites of four Australian organizations. I hold the Google Cybersecurity Professional Certificate and JumpCloud Certified Advanced, completed AWS Academy Cloud Practitioner, and I'm selected for the ISC2 AI Security Certification pilot exam (Jan 2027). AWS Cloud Sec Advisor and SecurCoachAI are the projects to look at.",
     links: [
       { label: "AWS Cloud Sec Advisor", href: gh("aws-cloud-security-policy-advisor") },
       { label: "SecurCoachAI", href: gh("SecurCoachAI") },
@@ -67,13 +67,13 @@ const ENTRIES: Entry[] = [
   {
     id: "projects",
     keys: ["projects", "portfolio", "~built", "~build", "~made", "~shipped", "~work on"],
-    text: "The highlights: KapwaFi (on-chain lending on Stellar, APAC Demo Day winner), SutoyDB (a Redis-compatible store in Java), AWS Cloud Sec Advisor (Claude-powered compliance policies) and SecurCoachAI (security training with AI coaching).",
+    text: "The highlights: KapwaFi (group microlending on Stellar, a Demo Day finalist at the APAC Stellar Hackathon), SutoyDB (a Redis-compatible store in Java), AWS Cloud Sec Advisor (prioritized AWS security plans, built on PartyRock) and SecurCoachAI (a RAG-grounded security coach).",
     links: [{ label: "All repositories", href: `${SITE.github}?tab=repositories` }],
   },
   {
     id: "kapwafi",
     keys: ["kapwafi", "~stellar", "blockchain", "defi", "~lending", "hackathon", "apac", "fintech", "~crypto"],
-    text: "KapwaFi is a decentralized on-chain lending platform built on Stellar during a hackathon. It won APAC Demo Day, and connects community finance to DeFi infrastructure.",
+    text: "KapwaFi is group microlending on Stellar, written in Rust (Soroban) and TypeScript: groups pool funds and build reputation, and peer vouching replaces collateral. It was a Demo Day finalist at the APAC Stellar Hackathon.",
     links: [{ label: "KapwaFi on GitHub", href: gh("kapwafi") }],
   },
   {
@@ -85,19 +85,19 @@ const ENTRIES: Entry[] = [
   {
     id: "aws-advisor",
     keys: ["advisor", "~policy", "~policies", "~compliance"],
-    text: "AWS Cloud Sec Advisor analyzes AWS configurations and generates compliance policies using Anthropic's Claude API.",
+    text: "AWS Cloud Sec Advisor turns a description of your AWS setup into a prioritized security plan, with least-privilege IAM policies and checklists mapped to CIS and SOC 2. It's built on AWS PartyRock.",
     links: [{ label: "On GitHub", href: gh("aws-cloud-security-policy-advisor") }],
   },
   {
     id: "securcoach",
     keys: ["securcoach", "~coach", "~training", "threat detection"],
-    text: "SecurCoachAI is an interactive cybersecurity learning platform: an AI coach for threat detection and security best practices, built with Python and Streamlit.",
+    text: "SecurCoachAI is a cybersecurity coach: RAG-grounded chat on Llama 3.3 70B, quizzes and labs. Its agent can call only one read-only search tool, and I red-teamed its prompt-injection filter.",
     links: [{ label: "On GitHub", href: gh("SecurCoachAI") }],
   },
   {
     id: "ai",
-    keys: ["~ai", "~ml", "machine learning", "llm", "~claude", "~anthropic", "artificial intelligence"],
-    text: "On the AI/ML side I build with the Anthropic API, Python and Streamlit: security coaching, candidate scoring and predictive analytics.",
+    keys: ["~ai", "~ml", "machine learning", "llm", "~llama", "~gemini", "~rag", "artificial intelligence"],
+    text: "On the AI side I build LLM apps with guardrails: RAG, agents limited to read-only tools, and prompt-injection screening, using Llama 3.3 70B, Gemini and Python.",
   },
   {
     id: "experience",
