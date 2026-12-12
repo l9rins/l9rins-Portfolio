@@ -184,29 +184,6 @@
   transform: rotate(-12deg) scale(1.12);
 }
 
-/* Testimonials: card lifts, the quote mark swells */
-.quote-card {
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-smooth-out);
-}
-.quote-glyph {
-  transform-origin: 20% 30%;
-  transition:
-    transform var(--duration-slow) var(--ease-bounce),
-    color var(--duration-fast) var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .quote-card:hover {
-    transform: translateY(-3px);
-  }
-  .quote-card:hover .quote-glyph {
-    transform: scale(1.35) rotate(-6deg);
-    color: rgba(255, 255, 255, 0.12);
-  }
-}
-
 /* Hero */
 .dl-icon {
   transition: transform var(--duration-slow) var(--ease-bounce);
@@ -326,8 +303,6 @@ button:active > .kbd-key {
   .roll > span,
   .menu-item,
   .chip-row li,
-  .quote-card,
-  .quote-glyph,
   .dl-icon,
   .social-icon,
   .to-top-icon,
@@ -346,8 +321,6 @@ button:active > .kbd-key {
     transform: translateY(110%);
   }
   .project-card:hover .chip-row li,
-  .quote-card:hover,
-  .quote-card:hover .quote-glyph,
   .dl-host:hover .dl-icon,
   .social-btn:hover .social-icon {
     transform: none;

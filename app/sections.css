@@ -11,8 +11,8 @@
 
    Rhythm: sections alternate between centred heads (Services, the
    featured quote, Contact) and split layouts with a sticky left column
-   (Experience, FAQ), with full-bleed bands in between (the testimonial
-   marquee), so the scroll has a tight / loose / tight beat.
+   (Experience, FAQ), with a wide band in between (the testimonial
+   testimonial stage), so the scroll has a tight / loose / tight beat.
    ─────────────────────────────────────────────────────────────── */
 
 /* ── Accent voice ────────────────────────────────────────────── */
@@ -127,27 +127,235 @@
   height: 1px;
   background: repeating-linear-gradient(to right, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px 3px);
 }
-/* Full-bleed marquee: a wide fade at both edges keeps the section HUD clear. */
-#testimonials .marquee-mask {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 9%, #000 24%, #000 76%, transparent 91%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, transparent 9%, #000 24%, #000 76%, transparent 91%, transparent 100%);
+/* ── The stage ─────────────────────────────────────────────── */
+.stage-cell {
+  display: grid;
 }
-/* Words light up in reading order as the quote crosses the screen. */
+.stage-quote {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.stage-quote[data-state="idle"] {
+  visibility: hidden;
+}
+.stage-quote[data-state="out"] {
+  pointer-events: none;
+}
+/* The key phrase: a dithered underline drawn left to right (two offset rows
+   of 1px dots, the site's texture at type scale). */
+.fq-key {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, transparent 0 1px, rgba(255, 255, 255, 0.55) 1px 2px, transparent 2px 3px);
+  background-repeat: no-repeat;
+  background-position:
+    0 calc(100% - 0.02em),
+    0 calc(100% - 0.02em + 2px);
+  background-size:
+    100% 1px,
+    100% 1px;
+  padding-bottom: 0.06em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* incoming words rise out of a blur, in reading order */
+  .stage-quote[data-state="in"]:not(.fq-scrub) .fq-word {
+    display: inline-block;
+    white-space: pre;
+    animation: word-in 680ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--w) * 24ms + 240ms);
+  }
+  /* outgoing words lift away, quicker, so the two never fight */
+  .stage-quote[data-state="out"] .fq-word {
+    display: inline-block;
+    white-space: pre;
+    animation: word-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation-delay: calc(var(--w) * 5ms);
+  }
+  .stage-quote[data-state="out"] .fq-mark,
+  .stage-quote[data-state="out"] .fq-key {
+    animation: mark-out 200ms linear both;
+  }
+  .stage-quote[data-state="in"]:not(.fq-scrub) .fq-mark {
+    animation: mark-in 500ms var(--ease-smooth-out) 220ms both;
+  }
+  @keyframes mark-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes mark-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .stage-quote[data-state="in"]:not(.fq-scrub) .fq-key {
+    animation: key-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-delay: calc(var(--n) * 24ms + 380ms);
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.32em);
+      filter: blur(6px);
+    }
+  }
+  @keyframes word-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.22em);
+      filter: blur(4px);
+    }
+  }
+  @keyframes key-draw {
+    from {
+      background-size:
+        0% 1px,
+        0% 1px;
+    }
+  }
+}
+/* The first quote: words light up in reading order as it crosses the screen,
+   and its key phrase is underlined once you've read up to it. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .fq {
       view-timeline: --fq block;
     }
-    .fq-word {
+    .fq-scrub .fq-word {
       animation: fq-in linear both;
       animation-timeline: --fq;
       animation-range: cover calc(12% + var(--w) * 1.25%) cover calc(20% + var(--w) * 1.25%);
+    }
+    .fq-scrub .fq-key {
+      animation: key-draw linear both;
+      animation-timeline: --fq;
+      animation-range: cover 34% cover 48%;
     }
     @keyframes fq-in {
       from {
         opacity: 0.16;
       }
     }
+  }
+}
+
+/* People strip: the tabs under the stage. */
+.stage-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.stage-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 4px 10px;
+  text-align: left;
+  border-radius: 6px;
+  opacity: 0.5;
+  transition: opacity 320ms var(--ease-smooth-out);
+}
+.stage-tab[data-on="true"] {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stage-tab:hover {
+    opacity: 0.85;
+  }
+}
+.stage-rule {
+  position: relative;
+  display: block;
+  height: 1px;
+  margin: 0 -4px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 1px, transparent 1px 3px);
+  overflow: hidden;
+}
+.stage-fill {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  box-shadow: 0 0 10px 1px rgba(255, 255, 255, 0.45);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+.stage-tab[data-on="true"] .stage-fill {
+  animation: stage-fill var(--dwell, 8s) linear both;
+}
+.stage-strip[data-running="false"] .stage-fill {
+  animation-play-state: paused;
+}
+/* Picked by hand (or reduced motion): the active rule is simply full. */
+.stage-strip[data-auto="false"] .stage-tab[data-on="true"] .stage-fill {
+  animation: none;
+  transform: none;
+}
+@keyframes stage-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+.stage-who {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.stage-initials {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 9px;
+  color: #d4d4d8;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition:
+    background-color 320ms var(--ease-smooth-out),
+    color 320ms var(--ease-smooth-out);
+}
+.stage-tab[data-on="true"] .stage-initials {
+  background: #fff;
+  color: #000;
+}
+.stage-role {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.stage-index {
+  position: absolute;
+  top: 10px;
+  right: 4px;
+  font-size: 9px;
+  color: #52525b;
+}
+.stage-hint {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #52525b;
+}
+@media (max-width: 900px) {
+  .stage-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    margin-inline: -24px;
+    padding: 0 24px;
+    scrollbar-width: none;
+  }
+  .stage-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .stage-tab {
+    flex: 0 0 168px;
+    scroll-snap-align: start;
   }
 }
 
@@ -710,12 +918,6 @@
 }
 
 /* ── Phones ──────────────────────────────────────────────────── */
-@media (max-width: 900px) {
-  #testimonials .marquee-mask {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-  }
-}
 @media (max-width: 760px) {
   .pindex-live,
   .pindex-badge {

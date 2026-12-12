@@ -304,23 +304,7 @@
       }
     }
 
-    /* ── Testimonials: the row is pushed sideways by your scroll, on top
-       of its own slow drift. ───────────────────────────────────── */
-    .quote-drift {
-      animation: quote-drift linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    @keyframes quote-drift {
-      from {
-        translate: 10% 0;
-      }
-      to {
-        translate: -10% 0;
-      }
-    }
-
-    /* ── Experience ledger: rows slide in from the rail ────────── */
+        /* ── Experience ledger: rows slide in from the rail ────────── */
     .ledger-row {
       animation: ledger-in linear both;
       animation-timeline: view();
