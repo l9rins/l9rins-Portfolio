@@ -500,24 +500,6 @@
   }
 }
 
-/* Timeline centre line: fills with scroll where scroll-driven animations
-   exist (progressive enhancement; transform only). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .tl-progress {
-      transform: scaleY(0);
-      animation: tl-fill linear both;
-      animation-timeline: view();
-      animation-range: entry 20% exit 40%;
-    }
-  }
-}
-@keyframes tl-fill {
-  to {
-    transform: scaleY(1);
-  }
-}
-
 /* Sliding pill (lib/useSlidingPill.ts). */
 .pill {
   position: absolute;

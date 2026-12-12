@@ -9,6 +9,7 @@ import type { CSSProperties } from "react";
 import { SITE } from "@/lib/site";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 import { cardVT } from "@/lib/transitions";
+import { ProjectIndex } from "@/components/work/ProjectIndex";
 
 const filters = ['All', 'Blockchain', 'AI/ML', 'Security', 'Infrastructure'];
 
@@ -27,8 +28,8 @@ export function ProjectsSection() {
         <div>
           <div className="sec-head">
             <SectionIndex id="work" />
-            <h2 id="work-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-              Open source projects
+            <h2 id="work-title" className="sec-title text-white mb-2">
+              Open source <span className="ac">projects</span>
             </h2>
             <p className="text-zinc-500 max-w-md text-xs leading-relaxed">
               Repositories spanning{' '}
@@ -93,7 +94,7 @@ export function ProjectsSection() {
             </ViewTransition>
           </div>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="work-rail grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredProjects.slice(1).map((project, index) => (
             <ViewTransition key={project.slug} {...cardVT(project.slug)}>
               <div className="work-card h-full" style={{ "--i": index + 1 } as CSSProperties}>
@@ -104,12 +105,21 @@ export function ProjectsSection() {
         </div>
       </div>
 
+      {filteredProjects.length > 2 && (
+        <p className="work-rail-hint font-mono" aria-hidden="true">
+          <span>Swipe for more</span>
+          <span>{filteredProjects.length - 1} projects</span>
+        </p>
+      )}
+
       {/* Empty state */}
       {filteredProjects.length === 0 && (
         <div className="text-center py-16">
           <p className="text-zinc-500 text-sm">No projects in this category yet.</p>
         </div>
       )}
+
+      <ProjectIndex />
 
       {/* View All */}
       <div className="flex justify-center mt-10">

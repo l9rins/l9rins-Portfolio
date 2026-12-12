@@ -48,7 +48,7 @@ async function whoAmI(): Promise<WhoAmI | null> {
  * how to leak less. Then the punchline: search it yourself.
  * Nothing typed here is sent anywhere; only /api/whoami is called.
  */
-export function AskMark({ onClose }: { onClose: () => void }) {
+export function AskMark({ onClose, initialQuestion }: { onClose: () => void; initialQuestion?: string }) {
   const [visible, setVisible] = useState(true);
   const [phase, setPhase] = useState<Phase>("ask");
   const [question, setQuestion] = useState("");
@@ -163,6 +163,20 @@ export function AskMark({ onClose }: { onClose: () => void }) {
     if (!(await sleep(TIMING.lesson, id))) return;
     setPhase("punchline");
   };
+
+  // Opened with a question (from the FAQ): ask it straight away, once.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current || !initialQuestion) return;
+    asked.current = true;
+    const q = initialQuestion.trim().slice(0, 200);
+    if (q) {
+      setDraft(q);
+      void run(q);
+    }
+    // run is recreated each render; this must only ever fire on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Move focus to the main action once a result is on screen.
   useEffect(() => {

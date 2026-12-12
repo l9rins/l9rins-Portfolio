@@ -1,61 +1,35 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { useSlidingPill } from "@/lib/useSlidingPill";
-import { ChevronDown, Search, CornerDownRight, X } from "lucide-react";
+import { ChevronDown, Search, CornerDownRight, X, MessageSquareText } from "lucide-react";
+import { openAsk } from "@/lib/shortcuts";
 import { SectionIndex } from "@/components/ui/SectionIndex";
 
 const faqs = [
     {
-        category: "General",
-        question: "What tech stack do you primarily work with?",
-        answer: "I specialize in React, Next.js, and TypeScript for frontend, with Node.js and Python on the backend. I also have experience with PostgreSQL, MongoDB, Redis, and cloud platforms like AWS and Vercel."
-    },
-    {
-        category: "General",
         question: "Are you available for freelance or contract work?",
-        answer: "Yes, I'm open to senior-level front-end roles, full-stack positions, and high-impact contract projects. Feel free to reach out through the contact form or email me directly."
+        answer: "Yes. I'm open to senior cloud security, full-stack and AI/ML engineering roles, plus high-impact contract projects. Email is the fastest way to reach me."
     },
     {
-        category: "General",
-        question: "What kind of projects do you enjoy most?",
-        answer: "I enjoy building complex, scalable systems — dashboards, real-time platforms, and products where design quality and performance are equally important."
+        question: "What tech stack do you primarily work with?",
+        answer: "React, Next.js and TypeScript on the front end; Node.js and Python (and Java with Spring Boot) on the back end; PostgreSQL, MongoDB and Redis for data; AWS and Vercel to run it."
     },
     {
-        category: "Process",
+        question: "How do you build security in?",
+        answer: "From the first commit, not as a final pass. This site ships with HSTS preload, X-Frame-Options DENY, nosniff, strict referrer and permissions policies, and no production source maps. AWS Cloud Sec Advisor turns the same thinking into prioritized, copy-paste fixes for AWS setups."
+    },
+    {
         question: "How do you approach a new project?",
-        answer: "I start by understanding the problem space and user needs, then architect a scalable foundation before writing UI code. I prioritize performance, accessibility, and maintainability from day one."
+        answer: "I start with the problem and the people who have it, then lay a foundation that can grow before writing UI code. Performance, accessibility and maintainability are decisions on day one, not tickets for later."
     },
     {
-        category: "Process",
-        question: "What's your testing strategy?",
-        answer: "I use a combination of unit tests (Jest/Testing Library), integration tests, and E2E tests. I focus on testing critical user flows and business logic rather than chasing 100% coverage."
+        question: "What kind of projects do you enjoy most?",
+        answer: "Complex systems where design quality and engineering carry equal weight: real-time platforms, security tooling, and products people rely on every day."
     },
     {
-        category: "Process",
-        question: "How do you handle performance optimization?",
-        answer: "I profile first, then optimize. Common wins include code splitting with dynamic imports, proper image optimization with next/image, caching strategies, and eliminating unnecessary re-renders."
-    },
-    {
-        category: "Technical",
         question: "How do you ensure accessibility?",
-        answer: "I follow WCAG 2.1 guidelines: semantic HTML, proper ARIA attributes, keyboard navigation, focus management, sufficient color contrast, and testing with screen readers."
+        answer: "Semantic HTML first, then keyboard paths, visible focus, sufficient contrast and reduced-motion fallbacks, following WCAG 2.1. Everything on this site works without a mouse."
     },
-    {
-        category: "Technical",
-        question: "What's your approach to state management?",
-        answer: "I keep it simple — React's built-in hooks for local state, URL query state for filterable views, and React context for shared global state. I avoid over-engineering state."
-    },
-    {
-        category: "Technical",
-        question: "Do you have experience with design systems?",
-        answer: "Yes. I've built and maintained component libraries using Tailwind CSS, shadcn/ui primitives, and Radix UI. I focus on consistent design tokens and reusable patterns."
-    },
-    {
-        category: "Hiring",
-        question: "What does your ideal role look like?",
-        answer: "A senior or staff-level position where I can own frontend architecture, collaborate closely with design, and ship products that directly impact users."
-    }
 ];
 
 /* ─── Inline tech source chips (inspired by beautifului.dev) ─── */
@@ -114,8 +88,6 @@ function renderWithTechChips(text: string): React.ReactNode[] {
     });
 }
 
-const categories = Array.from(new Set(faqs.map(item => item.category)));
-
 function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen: boolean; onToggle: () => void; index: number }) {
     const answerId = `faq-answer-${index}`;
     const buttonId = `faq-question-${index}`;
@@ -139,9 +111,6 @@ function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen
                         {faq.question}
                     </span>
                     <span className="flex items-center gap-3 flex-shrink-0">
-                        <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800/50 text-zinc-400 border border-white/[0.06]">
-                            {faq.category}
-                        </span>
                         <span
                             className={`w-6 h-6 rounded-full flex items-center justify-center transition-[background-color,color,transform] duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen
                                 ? "bg-zinc-800 text-white -scale-y-100"
@@ -179,42 +148,36 @@ function FAQItem({ faq, isOpen, onToggle, index }: { faq: typeof faqs[0]; isOpen
     );
 }
 
+/**
+ * FAQ in the split layout: the heading, search and the Ask Mark handoff stay
+ * in a sticky left column; the questions sit on the right. Anything the list
+ * can't answer goes straight to Ask Mark with the visitor's words.
+ */
 export function FAQ() {
-    const [activeCategory, setActiveCategory] = useState("General");
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const q = searchQuery.trim().toLowerCase();
     const searching = q.length > 0;
-    const { containerRef, pillRef } = useSlidingPill<HTMLDivElement>(searching ? null : activeCategory);
 
-    // Searching looks across every category; otherwise show the active one.
     const filteredFaqs = faqs.filter((faq) =>
-        searching
-            ? faq.question.toLowerCase().includes(q) || faq.answer.toLowerCase().includes(q)
-            : faq.category === activeCategory
+        !searching || faq.question.toLowerCase().includes(q) || faq.answer.toLowerCase().includes(q)
     );
 
-    const handleCategoryChange = (category: string) => {
-        setActiveCategory(category);
-        setSearchQuery("");
-        setOpenIndex(null);
-    };
-
     return (
-        <section className="py-16 bg-black relative" id="faq" aria-labelledby="faq-title">
-            <div className="max-w-4xl mx-auto px-4 relative z-10">
-                <div className="sec-head text-center mb-10">
-                    <SectionIndex id="faq" align="center" />
-                    <h2 id="faq-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-                        Questions people ask
+        <section className="split py-16 md:py-20" id="faq" aria-labelledby="faq-title">
+            <div className="split-aside">
+                <div className="sec-head mb-6">
+                    <SectionIndex id="faq" />
+                    <h2 id="faq-title" className="sec-title text-white mb-3">
+                        Questions people <span className="ac">ask</span>
                     </h2>
-                    <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
-                        About my work, process and technical approach.
+                    <p className="text-zinc-400 max-w-xs text-xs leading-relaxed">
+                        About my work, process and how I build. Not here? Ask me directly.
                     </p>
                 </div>
 
                 {/* Search: the icon swaps to a clear button while there's a query */}
-                <div className="relative mb-6 max-w-md mx-auto group/search">
+                <div className="relative mb-3 max-w-sm group/search">
                     <span className="icon-swap absolute z-10 left-3 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within/search:text-white">
                         <Search className="w-3.5 h-3.5" aria-hidden="true" data-state={searching ? "out" : "in"} />
                         <button
@@ -231,49 +194,37 @@ export function FAQ() {
                     </span>
                     <input
                         type="search"
-                        placeholder="Search all questions"
+                        placeholder="Search the questions"
                         aria-label="Search frequently asked questions"
                         value={searchQuery}
                         onChange={(e) => {
                             setSearchQuery(e.target.value);
                             setOpenIndex(null);
                         }}
-                        className="w-full bg-zinc-900/50 border border-white/[0.08] rounded-lg py-2.5 pl-9 pr-4 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 focus:bg-zinc-900/80 transition-colors duration-150 [&::-webkit-search-cancel-button]:hidden"
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" && searching && filteredFaqs.length === 0) openAsk(searchQuery.trim());
+                        }}
+                        className="w-full bg-zinc-900/50 border border-white/[0.08] rounded-lg py-2.5 pl-9 pr-4 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 focus:bg-zinc-900/80 transition-colors duration-150"
                     />
                 </div>
+                <button
+                    type="button"
+                    onClick={() => openAsk(searching ? searchQuery.trim() : undefined)}
+                    className="press roll-host nudge inline-flex items-center gap-2 text-[11px] font-medium text-zinc-300 hover:text-white min-h-[36px]"
+                >
+                    <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
+                    {searching ? <>Ask Mark &ldquo;{searchQuery.trim().slice(0, 32)}{searchQuery.trim().length > 32 ? "…" : ""}&rdquo;</> : "Ask Mark anything"}
+                    <kbd className="kbd-key hidden md:inline px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[10px] text-zinc-400">/</kbd>
+                </button>
+            </div>
 
-                {/* Category tabs with a sliding pill */}
-                <div ref={containerRef} role="group" aria-label="Question categories" className="relative flex flex-wrap justify-center gap-2 mb-8">
-                    <span ref={pillRef} className="pill bg-zinc-800 border border-white/15 rounded-full" aria-hidden="true" />
-                    {categories.map((category) => {
-                        const isActive = !searching && activeCategory === category;
-                        const count = faqs.filter((f) => f.category === category).length;
-                        return (
-                            <button
-                                key={category}
-                                data-pill-key={category}
-                                onClick={() => handleCategoryChange(category)}
-                                aria-pressed={isActive}
-                                className={`press relative flex items-center gap-1.5 px-3.5 min-h-[44px] min-w-[44px] rounded-full text-[11px] transition-colors duration-150 ${isActive ? "text-white" : "text-zinc-400 hover:text-white"}`}
-                            >
-                                <span>{category}</span>
-                                <span
-                                    key={isActive ? "on" : "off"}
-                                    className={`flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-bold ${isActive ? "pop bg-white text-black" : "bg-zinc-900 text-zinc-400"}`}
-                                >
-                                    {count}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-
+            <div>
                 <p className="sr-only" aria-live="polite">
                     {searching ? `${filteredFaqs.length} question${filteredFaqs.length === 1 ? "" : "s"} found` : ""}
                 </p>
 
                 {/* Keyed so the staggered entrance replays when the list changes */}
-                <div key={searching ? "search" : activeCategory} className="space-y-2">
+                <div key={searching ? `s-${filteredFaqs.length}` : "all"} className="space-y-2">
                     {filteredFaqs.map((faq, i) => (
                         <FAQItem
                             key={faq.question}
@@ -284,9 +235,17 @@ export function FAQ() {
                         />
                     ))}
                     {filteredFaqs.length === 0 && (
-                        <p className="text-center py-10 text-zinc-400 text-xs">
-                            No questions match “{searchQuery.trim()}”. Try a shorter word, or ask me directly.
-                        </p>
+                        <div className="rise-in text-center py-10 rounded-lg border border-dashed border-white/[0.1]">
+                            <p className="text-zinc-400 text-xs mb-4">Nothing here about &ldquo;{searchQuery.trim()}&rdquo;.</p>
+                            <button
+                                type="button"
+                                onClick={() => openAsk(searchQuery.trim())}
+                                className="press inline-flex items-center gap-2 rounded-full bg-white text-black px-4 min-h-[40px] text-xs font-semibold"
+                            >
+                                <MessageSquareText className="w-3.5 h-3.5" aria-hidden="true" />
+                                Ask Mark instead
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>

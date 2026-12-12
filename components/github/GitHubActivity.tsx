@@ -15,8 +15,8 @@ export async function GitHubActivity() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div className="sec-head">
           <SectionIndex id="activity" />
-          <h2 id="activity-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-            GitHub activity
+          <h2 id="activity-title" className="sec-title text-white mb-2">
+            GitHub <span className="ac">activity</span>
           </h2>
           <p className="text-zinc-400 text-xs leading-relaxed max-w-md">
             Every contribution to{" "}

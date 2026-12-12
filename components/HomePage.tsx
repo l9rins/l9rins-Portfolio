@@ -13,6 +13,8 @@ import { TestimonialMarquee } from "@/components/TestimonialMarquee";
 import { HeroPhoto, HeroMap, ViewWorkButton, AskButton } from "@/components/HeroClient";
 import { HeroMeta } from "@/components/HeroMeta";
 import { HeroField } from "@/components/hero/HeroField";
+import { HeroGreeting } from "@/components/hero/HeroGreeting";
+import { LiveStatus } from "@/components/contact/LiveStatus";
 import { SectionHUD } from "@/components/SectionHUD";
 import { SITE } from "@/lib/site";
 import { SECTIONS, type SectionId } from "@/lib/sections";
@@ -107,10 +109,13 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
                 <span className="hero-rule-head" />
               </div>
               <div className="relative z-10 p-6 pt-8">
-                <p className="status-chip inline-flex items-center gap-2 mb-5 px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-medium text-zinc-200">
-                  <span className="status-dot w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  Open to work
-                </p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-5">
+                  <p className="status-chip inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-white/15 text-[11px] font-medium text-zinc-200">
+                    <span className="status-dot w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                    Open to work
+                  </p>
+                  <HeroGreeting />
+                </div>
 
                 <h1
                   id="hero-title"
@@ -218,8 +223,9 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
 
         <DitherRule />
 
+        {/* Full-bleed: the marquee runs edge to edge */}
         <Sec id="testimonials" domId="testimonials">
-          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
+          <Reveal>
             <TestimonialMarquee />
           </Reveal>
         </Sec>
@@ -237,7 +243,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
         <DitherRule />
 
         <Sec id="faq">
-          <Reveal>
+          <Reveal className={`${contentMaxWidth} mx-auto px-6 md:px-10`}>
             <Suspense>
               <FAQ />
             </Suspense>
@@ -245,7 +251,7 @@ export default function HomePage({ activity }: { activity: ReactNode }) {
         </Sec>
 
         <Suspense>
-          <Footer />
+          <Footer status={<Suspense><LiveStatus /></Suspense>} />
         </Suspense>
       </div>
     </ViewTransition>

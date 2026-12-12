@@ -85,27 +85,52 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 }
 
 /**
- * Auto-scrolling testimonials. CSS-only loop (.marquee): pauses on hover or
- * keyboard focus, and with reduced motion becomes a plain scrollable row.
+ * Testimonials: one quote set large in the accent serif, its words lighting
+ * up as it scrolls through the screen (CSS view timeline, .fq in
+ * app/sections.css), then the rest in a full-bleed marquee. The marquee is a
+ * CSS-only loop: it pauses on hover or keyboard focus, and with reduced
+ * motion becomes a plain scrollable row.
  */
 export function TestimonialMarquee() {
+    const [featured, ...rest] = testimonials;
+    const words = featured.quote.split(" ");
     return (
-        <section className="relative py-12 overflow-hidden" aria-labelledby="testimonials-title">
-            <div className="sec-head text-center mb-8">
+        <section className="relative py-14 md:py-20 overflow-hidden" aria-labelledby="testimonials-title">
+            <div className="sec-head text-center mb-10 px-6">
                 <SectionIndex id="testimonials" align="center" />
-                <h2 id="testimonials-title" className="text-xl md:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2">
-                    What people say
+                <h2 id="testimonials-title" className="sec-title text-white mb-2">
+                    What people <span className="ac">say</span>
                 </h2>
                 <p className="text-zinc-400 max-w-md mx-auto text-xs leading-relaxed">
                     Feedback from colleagues, clients, and collaborators.
                 </p>
             </div>
 
+            <figure className="fq relative max-w-[900px] mx-auto px-6 text-center mb-14 md:mb-16">
+                <blockquote className="fq-text">
+                    <span className="fq-mark" aria-hidden="true">&ldquo;</span>
+                    {words.map((w, i) => (
+                        <span key={i} className="fq-word" style={{ "--w": i } as CSSProperties}>
+                            {w}{i < words.length - 1 ? " " : ""}
+                        </span>
+                    ))}
+                    <span className="fq-mark" aria-hidden="true">&rdquo;</span>
+                </blockquote>
+                <figcaption className="mt-7 flex items-center justify-center gap-3">
+                    <span className="fq-rule" aria-hidden="true" />
+                    <span className="text-left">
+                        <span className="block text-xs font-semibold text-white">{featured.name}</span>
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.06em] text-zinc-500">{featured.role}</span>
+                    </span>
+                    <span className="fq-rule" aria-hidden="true" />
+                </figcaption>
+            </figure>
+
             <div className="marquee-mask marquee-scroll relative quote-drift">
-                <div className="marquee flex w-max" style={{ "--marquee-duration": "60s" } as CSSProperties}>
-                    {[0, 1].map((copy) => (
-                        <div key={copy} className="flex" aria-hidden={copy === 1 ? true : undefined}>
-                            {testimonials.map((t) => (
+                <div className="marquee flex w-max" style={{ "--marquee-duration": "48s" } as CSSProperties}>
+                    {[0, 1, 2, 3].map((copy) => (
+                        <div key={copy} className="flex" aria-hidden={copy > 0 ? true : undefined}>
+                            {rest.map((t) => (
                                 <TestimonialCard key={`${copy}-${t.name}`} testimonial={t} />
                             ))}
                         </div>

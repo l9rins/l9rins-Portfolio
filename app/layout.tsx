@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -17,6 +18,17 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   preload: false,
+});
+
+// The accent voice: Instrument Serif italic (SIL OFL, app/fonts), used for
+// one word per heading, the greeting, the featured quote and the contact
+// line. Self-hosted so it never depends on a font CDN.
+const accent = localFont({
+  src: "./fonts/InstrumentSerif-Italic.woff2",
+  variable: "--font-accent",
+  style: "italic",
+  weight: "400",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -80,7 +92,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable} ${accent.variable}`}>
       <head>
         {/* Marks JS as available before first paint, so reveal-on-scroll
             only hides content when it can also show it again. */}

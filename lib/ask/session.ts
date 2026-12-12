@@ -20,6 +20,12 @@ type Session = {
 };
 
 let s: Session | null = null;
+let visitNumber: number | null = null;
+
+/** The site-wide visit count, once the footer has fetched it (for Ask Mark). */
+export function setVisitNumber(n: number) {
+  visitNumber = n;
+}
 
 export function startSession() {
   if (s || typeof window === "undefined") return;
@@ -71,6 +77,7 @@ export type SessionSnapshot = {
   copied: boolean;
   sections: string[];
   reels: string[];
+  visitNumber: number | null;
 };
 
 export function sessionSnapshot(): SessionSnapshot | null {
@@ -83,5 +90,6 @@ export function sessionSnapshot(): SessionSnapshot | null {
     copied: s.copied,
     sections: [...s.sections],
     reels: [...s.reels],
+    visitNumber,
   };
 }
